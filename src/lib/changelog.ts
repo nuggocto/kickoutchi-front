@@ -59,13 +59,24 @@ export function parseChangelog(raw: string): ChangelogRelease[] {
   return releases;
 }
 
-/** Minimal, safe inline rendering: code spans and links only. */
+/** Minimal, safe inline rendering: code spans and http(s) links only. */
 export function inlineMarkdown(text: string): string {
-  const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const escaped = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+  // Split on backtick code spans first so link syntax inside code stays literal.
   return escaped
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(
-      /\[([^\]]+)\]\(([^)\s]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
-    );
+    .split(/(`[^`]+`)/g)
+    .map((segment) => {
+      if (segment.startsWith("`") && segment.endsWith("`") && segment.length >= 2) {
+        return `<code>${segment.slice(1, -1)}</code>`;
+      }
+      return segment.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^)\s"']+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
+      );
+    })
+    .join("");
 }

@@ -110,7 +110,7 @@ const listRow = (r: (typeof ROOMS)[number]) =>
     </p>
     <div class="actions">
       <button type="button" class="kick-btn text-lg" data-kick>Kick it out</button>
-      <p class="text-sm text-muted">A toy. Your machine stays untouched.</p>
+      <p class="text-sm text-muted">Just a demo — nothing touches your machine.</p>
     </div>
   </div>
 </div>
@@ -408,7 +408,8 @@ const listRow = (r: (typeof ROOMS)[number]) =>
       } else if (state === "confirm") {
         show("kicking");
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => show("free"), 1300);
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        timer = window.setTimeout(() => show("free"), reducedMotion ? 80 : 1300);
       } else if (state === "free") {
         index = (index + 1) % rooms.length;
         show("found");

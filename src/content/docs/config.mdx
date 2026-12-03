@@ -36,11 +36,12 @@ no writer stalls startup. Regular files, symlinks to them, and `/dev/null` still
 ### Under sudo
 
 `sudo` normally resets `HOME`, which would point Kickoutchi at root's config. On Linux and macOS,
-`sudo kick` looks in the home directory of the user who ran sudo first, so your protected names,
-labels, and confirmation settings still apply. Root reads that file only if it's a regular file
-owned by that user; anything else there, such as a symlink to another user's file, is an error. If
-that user has no file, root's default path is used. Your own `XDG_CONFIG_HOME` isn't visible under
-sudo, so pass a file kept there with `--config`.
+`sudo kick` looks in the home directory of the user who ran sudo first without following symlinks,
+so your protected names, labels, and confirmation settings still apply. Root reads that file only if
+it's a regular file owned by that user; any symlink in that path (including symlinked dotfiles or
+config directories) or a file owned by another user is an error. If that user has no file, root's
+account-database config directory is used. Preserved `HOME` and `XDG_CONFIG_HOME` values are ignored
+under sudo, so pass symlinked dotfiles or files kept under `XDG_CONFIG_HOME` with `--config`.
 
 <Callout type="note" title="Missing files: two rules">
   No file at the default path just means "use the built-in defaults", which is the normal first-run

@@ -28,7 +28,7 @@ const COMMANDS: { id: string; title: string; body: string; href: string; link: s
   {
     id: "list",
     title: "Find the owner",
-    body: "Port 3000 is busy. See the process behind it before you decide anything. Add --json for scripts.",
+    body: "Port 3000 is busy. Check which process holds it before doing anything, or add --json for scripts.",
     href: "/docs/cli",
     link: "List and filter ports",
     lines: [
@@ -39,8 +39,8 @@ const COMMANDS: { id: string; title: string; body: string; href: string; link: s
   },
   {
     id: "inspect",
-    title: "Read the family",
-    body: "Dev servers leave workers behind. Inspect shows the tree, the group, and the exact command to clear it. Read-only.",
+    title: "Inspect the process tree",
+    body: "Dev servers love leaving worker processes behind. Inspect shows the process tree, its group, and the command to clear it without touching anything.",
     href: "/docs/scoped-kills",
     link: "Inspect and scoped kills",
     lines: [
@@ -58,8 +58,8 @@ const COMMANDS: { id: string; title: string; body: string; href: string; link: s
   },
   {
     id: "why",
-    title: "Explain the conflict",
-    body: "Got \"address already in use\"? Why probes the bind and returns the evidence, even when the owner is unclear.",
+    title: "Explain bind failures",
+    body: "Hit \"address already in use\"? Why tries binding the port itself and tells you what blocked it, even when the owner is hidden.",
     href: "/docs/watch-and-why",
     link: "Understand bind failures",
     lines: [
@@ -85,7 +85,7 @@ const COMMANDS: { id: string; title: string; body: string; href: string; link: s
   {
     id: "kill",
     title: "Kick it out",
-    body: "One process or a whole batch, confirmed by you, checked again right before the signal, then checked for a real exit.",
+    body: "Kill one process or a batch. Kickoutchi asks you to confirm, re-verifies the target right before sending the signal, and checks that it actually exited.",
     href: "/docs/safety",
     link: "How confirmation works",
     lines: [
@@ -114,11 +114,11 @@ const KEYS = [
 ];
 
 const PIPELINE = [
-  { title: "Find", body: "One snapshot ties every socket to its owner." },
-  { title: "Inspect", body: "Read the tree and group. Nothing is stopped." },
-  { title: "Confirm", body: "Type y, tree, force, or a protected PID." },
-  { title: "Re-check", body: "Identity, ports, and protection are read again." },
-  { title: "Signal", body: "SIGTERM by default. Any drift and it refuses." },
+  { title: "Find", body: "Takes one snapshot tying every socket to its owner." },
+  { title: "Inspect", body: "Shows the process tree and group without stopping anything." },
+  { title: "Confirm", body: "Asks for y, tree, force, or a protected PID." },
+  { title: "Re-check", body: "Re-reads process identity, ports, and protection status." },
+  { title: "Signal", body: "Sends SIGTERM by default, or aborts if anything changed." },
 ];
 
 const CHANNELS = [
@@ -140,8 +140,9 @@ const CHANNELS = [
 
           <div class="min-w-0">
             <p class="text-lg text-muted">
-              Kickoutchi is a TUI and CLI port janitor. See which process owns a local port, read
-              its family, and clear the stale dev server without guessing.
+              Kickoutchi is a TUI and CLI for local ports. See what's holding a port, check its
+              child processes, and kill the stale dev server without accidentally hitting the wrong
+              PID.
             </p>
 
             <div id="quick-install" class="quick-install mt-6 scroll-mt-24">
@@ -178,10 +179,10 @@ const CHANNELS = [
     <!-- The real TUI -->
     <section id="see-it" class="wrap band scroll-mt-20">
       <div class="split">
-        <h2 class="headline font-pixel text-display">Meet your port janitor.</h2>
+        <h2 class="headline font-pixel text-display">Browse what's listening.</h2>
         <p class="text-lg text-muted">
-          Run <code class="font-mono text-fg">kick</code> with no arguments. Every open port, its
-          owner, and the details of whatever you select. Browsing never stops anything.
+          Run <code class="font-mono text-fg">kick</code> with no arguments to browse every open
+          port and inspect whatever you select. Nothing gets killed until you ask.
         </p>
       </div>
 
@@ -207,8 +208,7 @@ const CHANNELS = [
       <details class="confirm-peek mt-8">
         <summary class="text-sm">See the confirmation step</summary>
         <p class="mt-3 max-w-2xl text-sm text-muted">
-          The prompt names the process and every affected port. Warnings wrap in full, and nothing
-          stops until you confirm.
+          The prompt lists the process, every port it holds, and any warnings before you confirm.
         </p>
         <div class="screen mt-4 overflow-x-auto" tabindex="0" role="region" aria-label="Termination confirmation screenshot. Scroll horizontally on smaller screens.">
           <img src="/previews/kickoutchi-confirm.webp" alt="The confirmation dialog identifies the Node.js process, lists its ports 3000, 5173, and 8080, and offers y to confirm or Escape to cancel." width="1320" height="624" class="block w-full min-w-[680px]" loading="lazy" />
@@ -216,13 +216,13 @@ const CHANNELS = [
       </details>
     </section>
 
-    <!-- The CLI: five verbs, one transcript at a time -->
+    <!-- The CLI: five commands, one transcript at a time -->
     <section class="wrap band">
       <div class="split">
-        <h2 class="headline font-pixel text-display">Get straight to it.</h2>
+        <h2 class="headline font-pixel text-display">Or use the CLI.</h2>
         <p class="text-lg text-muted">
-          Already know the port? Five verbs cover the job. Every transcript below uses the real
-          output format.
+          If you already know the port, five commands do the work. All of these use the real output
+          format.
         </p>
       </div>
 
@@ -260,8 +260,8 @@ const CHANNELS = [
       <div class="split">
         <h2 class="headline font-pixel text-display">Clear the right process.</h2>
         <p class="text-lg text-muted">
-          A PID can be reused and a port can change hands between two keystrokes. Every kick walks
-          the same path, and it stops the moment the target is no longer the one you confirmed.
+          A PID can be reused and a port can change hands between two keystrokes. Every kill goes
+          through the same checks and aborts if the target changed since you confirmed it.
         </p>
       </div>
 
@@ -278,9 +278,9 @@ const CHANNELS = [
 
         <div class="min-w-0">
           <ul class="facts">
-            <li class="text-lg">One process by default. Trees and groups only when you ask.</li>
-            <li class="text-lg">Protected processes need the PID or name typed. <code class="font-mono text-sm">--yes</code> can't skip it.</li>
-            <li class="text-lg">Changed or uncertain targets are refused, never guessed.</li>
+            <li class="text-lg">Targets one process by default; trees and groups only run when you ask.</li>
+            <li class="text-lg">Protected processes need the PID or name typed, and <code class="font-mono text-sm">--yes</code> can't skip it.</li>
+            <li class="text-lg">If a target changes or can't be verified, Kickoutchi refuses instead of guessing.</li>
           </ul>
           <a href="/docs/safety" class="ink-link mt-6 inline-block text-sm">Read how the safety checks work</a>
         </div>
@@ -290,10 +290,10 @@ const CHANNELS = [
     <!-- Platforms and channels -->
     <section class="wrap band">
       <div class="split">
-        <h2 class="headline font-pixel text-display">Runs in every swamp.</h2>
+        <h2 class="headline font-pixel text-display">Runs natively everywhere.</h2>
         <p class="text-lg text-muted">
-          Native collection on Linux, macOS, and Windows. No daemon to run. Two binaries ship
-          together: <code class="font-mono text-fg">kickoutchi</code> and the short <code class="font-mono text-fg">kick</code>.
+          Reads OS socket tables directly on Linux, macOS, and Windows with no background daemon.
+          Both <code class="font-mono text-fg">kickoutchi</code> and the shorter <code class="font-mono text-fg">kick</code> alias ship together.
         </p>
       </div>
 
@@ -326,7 +326,7 @@ const CHANNELS = [
       <div class="split finale">
         <h2 class="headline font-pixel text-display">Clear the swamp.</h2>
         <div class="min-w-0">
-          <p class="text-lg text-muted">Your next dev server deserves a free port. Free and open source under MIT.</p>
+          <p class="text-lg text-muted">Reclaim your local ports. Free and open source under MIT.</p>
           <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
             <a href="/install" class="btn-kick font-pixel text-lg">Install Kickoutchi</a>
             <a href="/docs" class="ink-link text-lg">Read the docs</a>
