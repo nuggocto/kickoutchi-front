@@ -1,0 +1,219 @@
+---
+const processes = [
+  { port: 3000, name: "node", pid: 18422, parent: "npm", command: "node server.js" },
+  { port: 5173, name: "vite", pid: 21077, parent: "pnpm", command: "vite --host 127.0.0.1" },
+  { port: 8000, name: "python", pid: 22158, parent: "zsh", command: "python -m http.server 8000 -b 127.0.0.1" },
+];
+---
+
+<section id="demo" tabindex="-1" aria-label="Interactive terminal demo" data-terminal-demo>
+  <noscript>
+    <img src="/previews/kickoutchi-tui.webp" width="1320" height="624" loading="lazy"
+      alt="Kickoutchi showing a selected Node process on port 3000." />
+  </noscript>
+  <div class="terminal-demo" hidden>
+    <header>
+      <strong><span aria-hidden="true">❯</span> kick</strong>
+      <span>Simulated ports</span>
+      <button type="button" data-reset>↻ Reset</button>
+    </header>
+    <div class="screen">
+      <div data-table>
+        <label>
+          <kbd>/</kbd>
+          <input type="search" aria-label="Filter demo ports" maxlength="64" autocomplete="off" placeholder="Search port or process" />
+        </label>
+        <div class="columns" aria-hidden="true"><span>Port</span><span>Process</span><span>PID</span></div>
+        {processes.map(({ port, name, pid, parent, command }) => (
+          <button type="button" class="columns row" data-port={port} data-name={name} data-pid={pid} data-command={command} data-parent={parent}
+            aria-label={`${name}, port ${port}, PID ${pid}`} aria-pressed="false">
+            <span>{port}</span><span>{name}</span><span>{pid}</span>
+          </button>
+        ))}
+      </div>
+      <div data-panel id="demo-panel" hidden>
+        <strong></strong>
+        <pre></pre>
+      </div>
+      <p role="status"></p>
+    </div>
+    <div class="keys">
+      <button type="button" data-back aria-describedby="demo-panel" hidden><kbd>Esc</kbd> Back</button>
+      <button type="button" data-details><kbd>Enter</kbd> Details</button>
+      <button type="button" data-terminate><kbd>x</kbd> Terminate</button>
+      <button type="button" data-confirm hidden><kbd>y</kbd> Confirm</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  function wireDemo(root: HTMLElement) {
+    const rows = [...root.querySelectorAll<HTMLButtonElement>(".row")];
+    const search = root.querySelector("input")!;
+    const table = root.querySelector<HTMLElement>("[data-table]")!;
+    const panel = root.querySelector<HTMLElement>("[data-panel]")!;
+    const status = root.querySelector<HTMLElement>('[role="status"]')!;
+    const reset = root.querySelector<HTMLButtonElement>("[data-reset]")!;
+    const details = root.querySelector<HTMLButtonElement>("[data-details]")!;
+    const terminate = root.querySelector<HTMLButtonElement>("[data-terminate]")!;
+    const confirm = root.querySelector<HTMLButtonElement>("[data-confirm]")!;
+    const back = root.querySelector<HTMLButtonElement>("[data-back]")!;
+    const stopped = new Set<HTMLButtonElement>();
+    let selected: HTMLButtonElement | undefined;
+
+    function select(row?: HTMLButtonElement) {
+      selected = row;
+      for (const item of rows) item.setAttribute("aria-pressed", String(item === row));
+      details.disabled = terminate.disabled = !row;
+      status.textContent = row ? "Select a row with ↑ ↓ or tap it." :
+        stopped.size === rows.length ? "All demo ports are free. Reset to try again." : "No matching ports.";
+    }
+
+    function filter() {
+      const term = search.value.trim().toLowerCase();
+      for (const row of rows) {
+        const { port, name, pid } = row.dataset;
+        row.hidden = stopped.has(row) || ![port, name, pid].some(value => value?.includes(term));
+      }
+      select(rows.find(row => !row.hidden));
+    }
+
+    function showTable() {
+      table.hidden = details.hidden = terminate.hidden = false;
+      panel.hidden = back.hidden = confirm.hidden = true;
+      (selected ?? reset).focus({ preventScroll: true });
+    }
+
+    function openPanel(mode: "details" | "confirm") {
+      const confirming = mode === "confirm";
+      if (!selected) return;
+      const { port, name, pid, parent, command } = selected.dataset;
+      const endpoint = `TCP 127.0.0.1:${port}`;
+      panel.querySelector("strong")!.textContent = confirming ? "Confirm Termination" : "Process Details";
+      panel.querySelector("pre")!.textContent = [
+        `PID      ${pid} (${name})`, `Ports    ${endpoint}`,
+        confirming ? "Scope    process" : `Parent   ${parent}`,
+        `Command  ${confirming ? "kill " + pid : command}`,
+      ].join("\n");
+      status.textContent = confirming ? "Stop this sample process? Esc cancels." : "Only sample data is shown.";
+      table.hidden = details.hidden = terminate.hidden = true;
+      panel.hidden = back.hidden = false;
+      confirm.hidden = !confirming;
+      back.focus({ preventScroll: true });
+    }
+
+    for (const row of rows) {
+      row.onclick = () => select(row);
+      row.onfocus = () => { if (row !== selected) select(row); };
+    }
+    search.oninput = filter;
+    details.onclick = () => openPanel("details");
+    terminate.onclick = () => openPanel("confirm");
+    back.onclick = () => {
+      status.textContent = confirm.hidden ? "Choose a port to inspect." : "Cancelled. No process stopped.";
+      showTable();
+    };
+    confirm.onclick = () => {
+      if (!selected || confirm.hidden) return;
+      const port = selected.dataset.port;
+      stopped.add(selected);
+      search.value = "";
+      filter();
+      status.textContent = `Port ${port} is free. ${stopped.size === rows.length ? "Reset to try again." : "Sample process stopped."}`;
+      showTable();
+    };
+    reset.onclick = () => {
+      stopped.clear();
+      search.value = "";
+      filter();
+      showTable();
+    };
+
+    root.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.defaultPrevented) return;
+      const key = event.key;
+      if (event.target === search) {
+        if (key === "Escape") { search.value = ""; filter(); }
+        else if (key !== "Enter") return;
+        (selected ?? reset).focus();
+      } else if (!panel.hidden) {
+        if (key === "Escape" || key === "n") back.click();
+        else if (key === "y" && !confirm.hidden) confirm.click();
+        else return;
+      } else if (key === "/") search.focus();
+      else if (key === "x") terminate.click();
+      else if (key === "Enter" && (event.target === selected || event.target === root)) details.click();
+      else if (key === "ArrowDown" || key === "ArrowUp") {
+        const visible = rows.filter(row => !row.hidden);
+        if (!selected) return;
+        const next = visible.indexOf(selected) + (key === "ArrowDown" ? 1 : -1);
+        select(visible[Math.max(0, Math.min(next, visible.length - 1))]);
+        selected?.focus({ preventScroll: true });
+      } else return;
+      event.preventDefault();
+    });
+    filter();
+    root.querySelector<HTMLElement>(".terminal-demo")!.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-terminal-demo]").forEach(wireDemo);
+</script>
+
+<style>
+  #demo { scroll-margin-top: 4rem; }
+  .terminal-demo {
+    border: 2px solid var(--fg);
+    border-radius: .65rem;
+    box-shadow: 0 2px var(--fg);
+    font: 500 var(--text-sm)/1.5 var(--font-mono);
+    overflow: hidden;
+  }
+  header, .keys, label, button:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  header, .keys { padding: .3rem .9rem; flex-wrap: wrap; }
+  header { color: var(--muted); }
+  header strong { color: var(--fg); }
+  header strong span, header button, .keys button:hover { color: var(--accent); }
+  button { min-height: 2.75rem; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  header button { margin-left: auto; }
+  .keys { justify-content: space-between; }
+  .keys kbd, label kbd { border: 1px solid; border-radius: .25rem; padding: 0 .35rem; }
+  .screen {
+    background: #101210;
+    color: #f5f6f2;
+    padding: .7rem;
+    min-height: 18rem;
+    display: flex;
+    flex-direction: column;
+    --ring: #ff916a;
+  }
+  label, .columns { padding-inline: .55rem; }
+  label { height: 2.75rem; }
+  input { min-width: 0; width: 100%; padding: .4rem; }
+  input::placeholder, .columns:not(button) { color: #b9bdb6; }
+  .screen .columns:not([hidden]) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 28% 1fr 27%;
+    text-align: left;
+    gap: 0;
+  }
+  .columns span:last-child { text-align: right; }
+  .columns:not(button) { border-bottom: 1px solid #444841; padding-block: .4rem; }
+  .row:hover { background: #2a2e29; }
+  .row[aria-pressed="true"] { background: #67dbe7; color: #101210; }
+  .row[aria-pressed="true"] span:first-child::before { content: "› "; }
+  .screen p { margin-top: auto; color: #d3ec9f; padding: .7rem .55rem 0; }
+  [data-panel] { padding: .8rem .55rem; }
+  [data-panel] strong { color: #67dbe7; }
+  pre { margin-top: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 2; }
+  @media (max-width: 420px) {
+    .terminal-demo { font-size: .8125rem; }
+    header, .keys { padding-inline: .55rem; gap: .3rem; }
+    .screen { padding: .5rem; }
+  }
+</style>

@@ -90,7 +90,7 @@ const internalNav = MAIN_NAV.filter((item) => !item.external);
     will-change: transform;
   }
   /* Slid up out of view when scrolling down; the border keeps it flush. */
-  .site-header[data-hidden="true"] {
+  .site-header[data-hidden="true"]:not(:focus-within) {
     transform: translateY(-101%);
   }
   /* Don't snap the bar around for motion-sensitive visitors: keep it put. */
@@ -98,7 +98,7 @@ const internalNav = MAIN_NAV.filter((item) => !item.external);
     .site-header {
       transition: none;
     }
-    .site-header[data-hidden="true"] {
+    .site-header[data-hidden="true"]:not(:focus-within) {
       transform: none;
     }
   }

@@ -4,10 +4,6 @@ description: Tree kill, process-group kill, and read-only inspect for cleaning p
 section: Guides
 order: 3
 mode: cli
-related:
-  - cli
-  - tui
-  - safety
 ---
 
 import Callout from "../../components/Callout.astro";
@@ -49,12 +45,11 @@ The report shows:
 A tree kill targets the confirmed root and its descendants. Reach for it when a stale dev server
 owns the port and has workers underneath it.
 
-<CommandBlock
-  code={
-    "kick kill --port 3000 --tree\nkick kill --pid 18422 --tree\nkick kill --pid 18422 --tree --force"
-  }
-  label="tree scope"
-/>
+<CommandBlock code="kick kill --port 3000 --tree" label="Process tree by port" />
+
+<CommandBlock code="kick kill --pid 18422 --tree" label="Process tree by PID" />
+
+<CommandBlock code="kick kill --pid 18422 --tree --force" label="Process tree by PID (force)" />
 
 An interactive tree kill asks you to type `tree`, or `force` for a force kill. A protected root
 still needs its PID or name typed first. A protected descendant refuses the whole tree.
@@ -97,12 +92,11 @@ A group kill targets every visible process in the target's POSIX process group. 
 Linux and macOS, and covers what a descendant tree can't: double-forked helpers, reparented workers,
 or runaway trees where the process group is the truer boundary.
 
-<CommandBlock
-  code={
-    "kick kill --pid 18422 --group\nkick kill --port 3000 --group\nkick kill --pid 18422 --group --force"
-  }
-  label="group scope"
-/>
+<CommandBlock code="kick kill --pid 18422 --group" label="Process group by PID" />
+
+<CommandBlock code="kick kill --port 3000 --group" label="Process group by port" />
+
+<CommandBlock code="kick kill --pid 18422 --group --force" label="Process group by PID (force)" />
 
 A group kill reaches wider than a tree kill, so it asks more of you:
 

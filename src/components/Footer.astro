@@ -9,7 +9,7 @@ const year = new Date().getFullYear();
 <footer class="mt-24 border-t-2 border-border-strong sm:mt-32">
   <div class="mx-auto max-w-6xl px-4 py-12">
     <div class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-10">
-      <div class="space-y-3">
+      <div class="col-span-2 space-y-3 sm:col-span-1">
         <a href="/" class="flex items-center gap-2.5" aria-label={`${SITE.name} home`}>
           <LogoMark alt="" width={32} height={32} class="size-8 object-contain" />
           <span class="font-pixel text-lg leading-none tracking-wide">Kickoutchi</span>
@@ -51,7 +51,7 @@ const year = new Date().getFullYear();
         <a href={LINKS.license} target="_blank" rel="noopener noreferrer" class="text-fg underline underline-offset-2 hover:text-accent">MIT License</a>{" "}
         and built in the swamp.
       </p>
-      <p class="flex items-center gap-2">
+      <p class="flex flex-wrap items-center gap-2">
         <span class="font-mono text-sm text-muted">v{SITE.version}</span>
         <span aria-hidden="true">•</span>
         <a href={LINKS.github} target="_blank" rel="noopener noreferrer" class="hover:text-accent">

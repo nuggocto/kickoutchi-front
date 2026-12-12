@@ -4,8 +4,9 @@ The public website for [Kickoutchi](https://github.com/nuggocto/kickoutchi), a T
 janitor that shows what owns your local ports, inspects process families, and stops stale dev
 servers without hitting the wrong process ;D
 
-Built with Astro 7, Tailwind CSS 4, and MDX content collections. The landing page uses a white
-canvas and an interactive pocket pet. The documentation and utility pages use a dark theme.
+Built with Astro 7, Tailwind CSS 4, and MDX content collections. All pages share a light
+palette. The homepage includes an interactive pocket pet and a terminal demo that runs
+entirely in the browser with sample processes.
 It's a static site deployed to Cloudflare Pages.
 
 ## Develop

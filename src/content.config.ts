@@ -16,7 +16,6 @@ const docs = defineCollection({
     /** Tone hint: general, tui, or cli. */
     mode: z.enum(["general", "tui", "cli"]).default("general"),
     draft: z.boolean().default(false),
-    related: z.array(z.string()).default([]),
   }),
 });
 

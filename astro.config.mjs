@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
@@ -12,10 +13,9 @@ export default defineConfig({
   integrations: [mdx(), sitemap()],
   markdown: {
     // Mark inline code as a command, flag, or key so commands stand out.
-    rehypePlugins: [rehypeCodeKinds],
+    processor: unified({ rehypePlugins: [rehypeCodeKinds] }),
     shikiConfig: {
-      // Dark-only site: one Shiki theme; `.prose pre` supplies the surface.
-      theme: "vitesse-black",
+      theme: "github-light",
       wrap: true,
     },
   },

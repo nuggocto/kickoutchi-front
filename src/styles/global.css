@@ -27,21 +27,6 @@
     format("woff2-variations");
 }
 
-/*
-  Kickoutchi after dark.
-
-  The brand is a pocket device: a cream pixel egg with a green LCD, a red
-  kick button, a squatter critter, and the boot. At night the swamp goes
-  dark and the device is the brightest thing in it.
-
-  - dark defaults for internal pages, overridden on the homepage
-  - LCD green for screens, cream for the device and reading text
-  - kick orange only for the act of kicking (buttons, the boot, the sign)
-  - hard pixel edges and flat offset shadows; nothing glows
-  - three families: pixel for signage, a grotesk for reading, mono for commands
-  - three sizes: text-sm, text-lg, text-display (the scale below is closed)
-*/
-
 @theme {
   --font-*: initial;
   --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -57,42 +42,37 @@
   --text-display--line-height: 1;
 }
 
-/* ---- Colour tokens (dark only) ---- */
+/* Shared with the home page. Reserve bright orange for large type and
+   illustrations, and use the darker accent for links and focus rings. */
 :root {
-  color-scheme: dark;
-  --bg: #000000;
-  --fg: #ebe7d5;
-  --muted: #a8a698;
-  --faint: #6e6c62;
-  --border: #1f1f1d;
-  --border-strong: #33332f;
-  --surface: #0b0b0a;
-  --surface-2: #151513;
-  --accent: #b2cf72;
-  --accent-fg: #000000;
-  --kick: #ff6b3d;
+  color-scheme: light;
+  --bg: #fff;
+  --fg: #161814;
+  --muted: #545650;
+  --faint: #60625c;
+  --border: #dedfd9;
+  --border-strong: #b7bab1;
+  --surface: #fff;
+  --surface-2: #f5f6f2;
+  --accent: #b82e0a;
+  --accent-fg: #fff;
+  --kick: #f3491c;
   --kick-fg: #160b06;
-  --lcd: #b9c991;
-  --lcd-ink: #1c2616;
-  --lcd-ghost: #a8ba7d;
-  --shell: #ece5cf;
-  --shell-shade: #cfc6aa;
-  --warning: #e8b85c;
-  --warning-soft: #2a2412;
-  --danger: #ff7f6b;
-  --danger-soft: #2c1511;
-  --ring: #b2cf72;
-  /* Flat offset shadow: a pixel drop, never a blur. On a black page the
-     drop is a step lighter than the page so it still reads. */
-  --drop: #1a1a18;
-  /* Terminal screens borrow the real TUI's palette: cyan selection and
-     prompts on near-black, neutral greys for output. */
-  --term-bg: #0a0a0a;
-  --term-fg: #ece9e0;
-  --term-out: #bdbab0;
-  --term-dim: #6e6c62;
-  --term-accent: #5fd3e0;
-  --term-accent-fg: #000000;
+  --lcd: #e4efcc;
+  --lcd-ink: #263b17;
+  --shell: #fff;
+  --shell-shade: #b7bab1;
+  --warning: #784500;
+  --warning-soft: #fff6df;
+  --danger: #a71c18;
+  --danger-soft: #fff0ed;
+  --ring: var(--accent);
+  --drop: var(--fg);
+  --term-bg: var(--bg);
+  --term-fg: var(--fg);
+  --term-out: var(--muted);
+  --term-dim: var(--faint);
+  --term-accent: var(--accent);
 }
 
 @theme inline {
@@ -186,12 +166,12 @@
 
 /* ---- Building blocks ---- */
 
-/* A dark panel with a flat pixel drop. Every card on the site is one. */
+/* Panels carry the same crisp outline and shadow as homepage commands. */
 @utility pocket-panel {
   background-color: var(--surface);
   border: 2px solid var(--border-strong);
   border-radius: 0.5rem;
-  box-shadow: 4px 4px 0 0 var(--drop);
+  box-shadow: 0 2px var(--drop);
 }
 
 @utility pocket-panel-hover {
@@ -200,8 +180,8 @@
     box-shadow 150ms ease,
     border-color 150ms ease;
   &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 0 var(--drop);
+    transform: translateY(-2px);
+    box-shadow: 0 4px var(--drop);
     border-color: var(--accent);
   }
 }
@@ -225,24 +205,6 @@
   }
 }
 
-/* Faint scanlines for terminal screens. Texture only, no light. */
-@utility crt-overlay {
-  position: relative;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      rgb(0 0 0 / 0.18) 0px,
-      rgb(0 0 0 / 0.18) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-  }
-}
-
 /* ---- Long-form docs typography ---- */
 .prose {
   color: var(--fg);
@@ -253,9 +215,8 @@
   margin-top: 1.1em;
 }
 .prose h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  /* Mixed text and inline keys must wrap as a sentence on small screens. */
+  overflow-wrap: anywhere;
   margin-top: 2.75rem;
   margin-bottom: 0.6rem;
   padding-top: 1.25rem;
@@ -273,7 +234,8 @@
 }
 .prose h2::before {
   content: "";
-  flex-shrink: 0;
+  display: inline-block;
+  margin-right: 0.6rem;
   width: 0.55rem;
   height: 0.55rem;
   background: var(--kick);
@@ -360,7 +322,7 @@
   white-space: pre-wrap;
 }
 /* Inline code kinds, tagged at build time by src/lib/rehype-code-kinds.mjs.
-   Commands read like an LCD readout, flags take the moss accent, keys look
+   Commands read like an LCD readout, flags take the orange accent, keys look
    like device buttons. The prompt glyph is generated content, never copied. */
 .prose code.code-cmd {
   background-color: var(--lcd);
@@ -373,8 +335,8 @@
   font-weight: 700;
 }
 .prose code.code-flag {
-  background-color: rgb(178 207 114 / 0.1);
-  border-color: rgb(178 207 114 / 0.45);
+  background-color: rgb(243 73 28 / 0.06);
+  border-color: rgb(243 73 28 / 0.35);
   color: var(--accent);
   font-weight: 600;
 }

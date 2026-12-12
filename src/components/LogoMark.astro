@@ -1,11 +1,12 @@
 ---
+import { Image } from "astro:assets";
 import mark from "../assets/logo/mark-light.png";
 
 interface Props {
   alt?: string;
   class?: string;
-  width?: number;
-  height?: number;
+  width: number;
+  height: number;
   priority?: boolean;
 }
 
@@ -18,13 +19,15 @@ const {
 } = Astro.props;
 ---
 
-<img
-  src={mark.src}
+<Image
+  src={mark}
+  densities={[1, 2]}
+  format="webp"
   alt={alt}
   class:list={["logo-mark", className]}
   data-pixel
-  width={width ?? mark.width}
-  height={height ?? mark.height}
+  width={width}
+  height={height}
   loading={priority ? "eager" : "lazy"}
   fetchpriority={priority ? "high" : undefined}
 />

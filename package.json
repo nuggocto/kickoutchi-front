@@ -17,6 +17,7 @@
     "verify": "pnpm fmt:check && pnpm lint && pnpm check && pnpm build"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "7.2.1",
     "@astrojs/mdx": "7.0.2",
     "@astrojs/sitemap": "3.7.3",
     "@fontsource-variable/jetbrains-mono": "5.3.0",

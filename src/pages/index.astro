@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import CopyButton from "../components/CopyButton.astro";
 import Meadow from "../components/landing/Meadow.astro";
+import TerminalDemo from "../components/landing/TerminalDemo.astro";
 import PocketDemo from "../components/landing/PocketDemo.astro";
 import Squatter from "../components/landing/Squatter.astro";
 import { INSTALL_METHODS } from "../data/install-methods";
@@ -42,6 +43,10 @@ const installers = [
     <div class="pitch">
       <h1>Port busy?<br/><em>Kick it out.</em></h1>
       <p>Kickoutchi finds what’s using your local ports and safely stops stale dev servers, right from your terminal.</p>
+      <div class="hero-links">
+        <a href="#demo" class="link"><span aria-hidden="true">▶</span> Try the demo</a>
+        <a href="#quick-install" class="link mobile-install">Install ↓</a>
+      </div>
     </div>
 
     <PocketDemo />
@@ -66,7 +71,7 @@ const installers = [
   <section class="wrap walkthrough" id="see-it">
     <div>
       <h2>Run <em>kick.</em></h2>
-      <p>Type <code>kick</code> in a new terminal to browse open ports. Select a row to see the process, its parent, and the command that started it.</p>
+      <p>Type <code>kick</code> in a terminal to browse open ports. Try it here with sample data. Find the server on port 3000, check its details, then press <kbd>x</kbd> to review the request.</p>
       <ul class="shortcuts" aria-label="Terminal keyboard shortcuts">
         <li><kbd>/</kbd> Search</li>
         <li><kbd>↵</kbd> Details</li>
@@ -74,19 +79,13 @@ const installers = [
       </ul>
       <a href="/docs/tui" class="link">TUI walkthrough <span aria-hidden="true">→</span></a>
     </div>
-    <fieldset class="preview">
-      <legend class="sr-only">Terminal screenshots</legend>
-      <input type="radio" name="preview" id="browse" class="sr-only" checked />
-      <label for="browse">Open ports</label>
-      <a href="/previews/kickoutchi-tui.webp" target="_blank" rel="noopener noreferrer">
-        <img src="/previews/kickoutchi-tui.webp" width="1320" height="624" loading="lazy" alt="Open the full terminal screenshot showing a selected Node process on port 3000."/>
-      </a>
-      <input type="radio" name="preview" id="confirm" class="sr-only"/>
-      <label for="confirm">Confirm a kill</label>
-      <a href="/previews/kickoutchi-confirm.webp" target="_blank" rel="noopener noreferrer">
-        <img src="/previews/kickoutchi-confirm.webp" width="1320" height="624" loading="lazy" alt="Open the full confirmation screenshot showing the ports held by the selected process."/>
-      </a>
-    </fieldset>
+    <div class="demo-wrap">
+      <TerminalDemo />
+      <div class="screenshots">Screenshots
+        <a href="/previews/kickoutchi-tui.webp" target="_blank" rel="noopener noreferrer">Open ports ↗</a>
+        <a href="/previews/kickoutchi-confirm.webp" target="_blank" rel="noopener noreferrer">Confirmation ↗</a>
+      </div>
+    </div>
   </section>
 
   <section class="wrap cli">
@@ -106,7 +105,7 @@ const installers = [
             <div class="transcript">
               <div class="command">
                 <code>{c.lines[0].text}</code>
-                <CopyButton text={c.lines[0].text} />
+                {c.id !== "kill" && <CopyButton text={c.lines[0].text} />}
               </div>
               <pre class:list={{ tableOutput: c.id === "list" }} tabindex={c.id === "list" ? 0 : undefined}><code>{c.lines.slice(1).map((line) => (
                 <span class={line.kind}>{line.text}</span>
@@ -144,16 +143,8 @@ const installers = [
 
 <style>
   :global(html.landing) {
-    color-scheme: light;
-    --bg: white;
-    --fg: #161814;
-    --muted: #545650;
-    --kick: #f3491c;
-    --accent: #b82e0a;
-    --ring: var(--accent);
     --text-lg: 1.25rem;
     --text-display: clamp(3rem, 8.05vw, 7rem);
-    --accent-fg: white;
   }
   .wrap {
     width: min(85%, 71rem);
@@ -366,12 +357,22 @@ const installers = [
     line-height: 1.5rem;
     text-align: center;
   }
-  .preview a { align-self: flex-start; }
-  .preview img {
-    width: 100%;
-    border-radius: .6rem;
-    cursor: zoom-in;
+  .hero-links, .screenshots {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
   }
+  .hero-links a:first-child { color: var(--accent); font-weight: 700; }
+  .hero-links a:hover, .screenshots a:hover { text-decoration: underline; }
+  .mobile-install { display: none; }
+  .demo-wrap { min-width: 0; }
+  .screenshots {
+    margin-top: 1rem;
+    font: 500 var(--text-sm)/1.5 var(--font-mono);
+    color: var(--muted);
+    gap: .5rem 1rem;
+  }
+  .screenshots a { color: var(--fg); }
   .cli fieldset { margin-top: 2.5rem; }
   .example {
     align-items: start;
@@ -422,7 +423,6 @@ const installers = [
     .hero { grid-template-columns: 53% 43%; }
     .walkthrough, .example, .safety { grid-template-columns: 1fr; gap: 1.5rem; }
     footer { grid-template-columns: repeat(2, 1fr); }
-    .preview { max-width: 100%; }
   }
   @media (max-width: 800px) {
     :global(html.landing) { --text-display: clamp(3rem, 16.8vw, 6rem); }
@@ -430,6 +430,8 @@ const installers = [
     .hero { grid-template-columns: 100%; padding-block: 1.3rem .75rem; }
     .hero :global(.stage) { grid-area: auto; width: min(90%, 22rem); justify-self: center; margin-block: 1rem; }
     .pitch { text-align: center; }
+    .hero-links { justify-content: center; }
+    .mobile-install { display: inline-flex; }
     .pitch p { margin: 1rem auto 0; }
     .masthead { padding-block: 1.2rem; }
     nav { gap: 1rem; }

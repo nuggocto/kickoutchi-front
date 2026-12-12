@@ -4,10 +4,6 @@ description: Headless commands for tables, JSON, filters, process inspection, an
 section: Guides
 order: 2
 mode: cli
-related:
-  - tui
-  - watch-and-why
-  - commands
 ---
 
 import Callout from "../../components/Callout.astro";
@@ -160,12 +156,13 @@ refuses before any prompt (exit `4`). If it finds one verified owner and only un
 are unreadable, it prints a note and targets that owner. Before sending, it checks the port again
 for a second visible owner, and afterwards it reports whether the port cleared.
 
-<CommandBlock
-  code={
-    "kick kill --port 3000\nkick kill --pid 18422\nkick kill --port 3000 --yes\nkick kill --pid 18422 --force"
-  }
-  label="kill examples"
-/>
+<CommandBlock code="kick kill --port 3000" label="By port" />
+
+<CommandBlock code="kick kill --pid 18422" label="By PID" />
+
+<CommandBlock code="kick kill --port 3000 --yes" label="Skip normal confirmation" />
+
+<CommandBlock code="kick kill --pid 18422 --force" label="Force termination" />
 
 - `--force` asks for the stronger `force` confirmation. Unix sends `kill -9`; on Windows every kill
   is a hard termination anyway.
@@ -224,10 +221,11 @@ process-group members and `--group` hints.
 A normal kill targets one PID. `--tree` also stops its descendants, on Linux, macOS, and Windows.
 `--group` stops a POSIX process group, on Linux and macOS:
 
-<CommandBlock
-  code={"kick kill --port 3000 --tree\nkick kill --pid 18422 --tree\nkick kill --pid 18422 --group"}
-  label="scoped kill examples"
-/>
+<CommandBlock code="kick kill --port 3000 --tree" label="Process tree by port" />
+
+<CommandBlock code="kick kill --pid 18422 --tree" label="Process tree by PID" />
+
+<CommandBlock code="kick kill --pid 18422 --group" label="Process group by PID" />
 
 - `--tree` stops the target and its descendants. Type `tree` to confirm, or `force` with `--force`.
 - `--group` stops every visible member of the target's process group. Type `group` to confirm, or

@@ -27,7 +27,7 @@ const { title = "kick • local ports", lines, class: className = "" } = Astro.p
       80×24
     </span>
   </figcaption>
-  <div class="screen crt-overlay overflow-hidden px-3 py-3 font-mono text-sm leading-relaxed sm:px-4 sm:py-4">
+  <div class="screen overflow-hidden px-3 py-3 font-mono text-sm leading-relaxed sm:px-4 sm:py-4">
     <pre class="whitespace-pre-wrap"><code>{lines.map((line) => (
         <span class:list={["line", `is-${line.kind ?? "output"}`]}>{line.kind === "command" && <span class="prompt">{line.prompt ?? "$"} </span>}<span class="content">{line.text}</span></span>
       ))}</code></pre>
@@ -37,14 +37,14 @@ const { title = "kick • local ports", lines, class: className = "" } = Astro.p
 <style>
   /* A terminal screen in the shared terminal palette (global.css). */
   .terminal {
-    --term-chrome: var(--surface);
+    --term-chrome: var(--surface-2);
     --term-prompt: var(--term-accent);
     --term-comment: var(--term-dim);
     --term-muted: var(--term-out);
-    --term-success: var(--term-accent);
-    --term-warning: #e0b357;
+    --term-success: #40601e;
+    --term-warning: var(--warning);
     background-color: var(--term-bg);
-    box-shadow: 5px 5px 0 0 var(--drop);
+    box-shadow: 0 2px var(--drop);
   }
   .chrome {
     background-color: var(--term-chrome);
@@ -72,10 +72,6 @@ const { title = "kick • local ports", lines, class: className = "" } = Astro.p
     color: var(--term-fg);
     background: var(--term-bg);
   }
-  /* Inside `.prose` (the docs body), the global `pre` rule would paint a light
-     card over the screen and leave light-on-dark text unreadable. The terminal
-     owns its own chrome, so neutralize those properties here rather than
-     carving an exception into the prose styles. */
   .screen pre {
     min-width: 0;
     margin: 0;
