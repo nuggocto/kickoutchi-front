@@ -144,7 +144,7 @@ Snapshot mode can't be combined with `--port`, `--process`, `--filter`, or `--so
 />
 
 A delivered signal doesn't mean the process exited, and a closed listener doesn't either. After
-delivery, `kill` waits up to two seconds and reports both on their own lines. If a server closes
+delivery, `kill` polls for about two seconds and reports both on their own lines. If a server closes
 its listener but keeps running, Kickoutchi warns you and prints the command that sends `SIGKILL`:
 `kick kill --pid PID --force` while it still owns its port, or `kick kill --pid PID --tree --force`
 once the port is closed, since a plain `--pid` kill no longer applies then. The `--tree` form also
@@ -189,6 +189,9 @@ prompt, and one summary line, plus a line each for failures, survivors, and port
     },
   ]}
 />
+
+If a refresh is incomplete, the summary distinguishes ports it can still see from ports it
+couldn't verify. Check those ports again with `kick list` before restarting a server.
 
 Each target still gets every single-process check. The exit code is the most serious outcome across
 all targets. `--tree` and `--group` take a single target.

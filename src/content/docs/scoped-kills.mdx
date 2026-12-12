@@ -36,9 +36,10 @@ The report shows:
 - Ancestors nearest-first, so supervisors and package runners are visible.
 - Siblings under the same parent.
 - The bounded descendant tree, with ports on members that own sockets.
-- Process-group members on Linux/macOS, marking members outside the tree.
-- A suggested `kick kill --pid <root> --tree` command, and on Linux/macOS a `--group` command only
-  when group scope would catch processes the tree would leave alive.
+- Process-group members on Linux/macOS. If the tree is unavailable or exceeds the 256-process
+  limit, the report marks group coverage as unknown.
+- Termination commands for scopes that pass the initial safety checks. On Linux/macOS, a
+  `--group` suggestion also requires a known member outside the tree.
 
 ## Tree kill
 
