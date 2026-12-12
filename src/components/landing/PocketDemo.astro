@@ -1,0 +1,178 @@
+---
+import PocketPet from "./PocketPet.astro";
+import Squatter from "./Squatter.astro";
+---
+
+<div class="stage">
+  <svg class="sparks" viewBox="0 0 500 500" fill="currentColor" aria-hidden="true">
+    <defs>
+      <path id="spark" d="M4 0h1v3h1v1h3v1H6v1H5v3H4V6H3V5H0V4h3V3h1z" />
+    </defs>
+    <use href="#spark" transform="translate(49 96) scale(4)" class="hot" />
+    <use href="#spark" transform="translate(23 137) scale(2)" />
+    <use href="#spark" transform="translate(461 276) scale(3)" />
+    <use href="#spark" transform="translate(430 317) scale(2)" class="hot" />
+    <use href="#spark" transform="translate(20 343) scale(2)" />
+  </svg>
+  <div class="toy">
+    <PocketPet />
+    <div class="lcd" aria-hidden="true">
+      <Squatter class="guest" />
+      <svg class="tick" viewBox="0 0 13 10" fill="currentColor"><path d="M0 4h2v2h2v1h1V6h1V5h1V4h1V3h1V2h1V1h1V0h2v3h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H4V9H3V8H2V7H1V6H0z"/></svg>
+      <span></span>
+    </div>
+  </div>
+  <Squatter class="evicted" />
+  <button type="button" class="play" aria-label="Press me to simulate a port cleanup" hidden>
+    <span class="hint">
+      <svg viewBox="0 0 86 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M83 29C56 52 15 44 5 5m-2 17L5 4l16 10" />
+      </svg>
+      <span>press me</span>
+    </span>
+  </button>
+  <span class="sr-only" role="status"></span>
+</div>
+
+<script>
+  const play = document.querySelector<HTMLButtonElement>(".play")!;
+  const stage = play.closest(".stage")!;
+  const hint = play.querySelector(".hint span")!;
+  const screen = stage.querySelector(".lcd span")!;
+  const status = stage.querySelector('[role="status"]')!;
+  const ports = [{ port: "3000", owner: "node" }, { port: "5173", owner: "vite" }, { port: "8080", owner: "python" }];
+  let index = 0;
+  let reset: number;
+  play.hidden = false;
+  play.addEventListener("click", () => {
+    const { port, owner } = ports[index];
+    const found = stage.getAttribute("data-state") !== "found";
+    stage.setAttribute("data-state", found ? "found" : "free");
+    screen.textContent = found ? owner + " :" + port : ":" + port + " free!";
+    const action = found ? "kick it!" : "again?";
+    hint.textContent = action;
+    play.setAttribute("aria-label", found ? `Kick it! Stop ${owner} (demo)` : "Again? Scan another port (demo)");
+    status.textContent = found ? `Demo: ${owner} is listening on port ${port}.` : `Demo: ${owner} stopped. Port ${port} is free.`;
+    window.clearTimeout(reset);
+    if (found) return;
+
+    index = (index + 1) % ports.length;
+    reset = window.setTimeout(() => {
+      stage.removeAttribute("data-state");
+      hint.textContent = "press me";
+      play.setAttribute("aria-label", "Press me to simulate a port cleanup");
+      status.textContent = "";
+    }, 12000);
+  });
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 32rem;
+    justify-self: end;
+    isolation: isolate;
+    container-type: inline-size;
+  }
+  .stage::before {
+    content: "";
+    position: absolute;
+    bottom: 1%;
+    left: 22%;
+    width: 48%;
+    height: 3%;
+    background: currentColor;
+    opacity: .14;
+    clip-path: polygon(0 33%, 12% 33%, 12% 0, 88% 0, 88% 33%, 100% 33%, 100% 67%, 88% 67%, 88% 100%, 12% 100%, 12% 67%, 0 67%);
+  }
+  .sparks, .play {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hot {
+    color: var(--kick);
+  }
+  .toy {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: transform 160ms steps(2);
+  }
+  .play {
+    cursor: pointer;
+    font: 500 var(--text-sm)/1.3 var(--font-mono);
+  }
+  .hint {
+    position: absolute;
+    left: 82%;
+    top: 87%;
+    white-space: nowrap;
+    transform: rotate(-8deg);
+  }
+  .hint svg {
+    position: absolute;
+    right: 106%;
+    width: 10cqw;
+    bottom: -20%;
+  }
+
+  .stage:has(.play:hover) .toy {
+    transform: translateY(-2%);
+  }
+  .stage:has(.play:active) .toy {
+    transform: translateY(1%);
+  }
+  .play:hover .hint {
+    color: var(--kick);
+  }
+  .lcd {
+    position: absolute;
+    inset: 32% 30% 39% 22%;
+    color: #26371d;
+    display: none;
+    align-content: center;
+    justify-items: center;
+    gap: 2cqw;
+    font: bold var(--text-sm)/1 var(--font-mono);
+  }
+  [data-state] .lcd {
+    display: grid;
+  }
+  .lcd :global(svg) {
+    width: 34%;
+    animation: pop 280ms steps(4);
+  }
+  [data-state="found"] .tick, [data-state="free"] :global(.guest) {
+    display: none;
+  }
+  @keyframes pop {
+    from { transform: translateY(-15%) scale(.75); }
+    60% { transform: translateY(-10%) scale(1.1); }
+  }
+  .stage :global(.evicted) {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state="free"] :global(.evicted) {
+      display: block;
+      position: absolute;
+      left: 40%;
+      top: 39%;
+      width: 10%;
+      animation: kick 650ms steps(15) forwards;
+    }
+    @keyframes kick {
+      45% { transform: translate(31cqw, -36cqw) rotate(180deg); }
+      80% { opacity: 1; }
+      100% { transform: translate(48cqw, -20cqw) rotate(450deg); opacity: 0; }
+    }
+  }
+  @container (max-width: 360px) {
+    .hint { left: 77%; top: 89%; }
+    .lcd { letter-spacing: -.08em; }
+  }
+</style>

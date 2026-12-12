@@ -1,0 +1,77 @@
+---
+const beads = [
+  [46, 10], [49, 6], [54, 4], [59, 3], [64, 3], [69, 4], [74, 5],
+  [79, 7], [84, 9], [89, 12], [93, 16], [95, 21], [93, 26], [88, 28],
+  [83, 26], [79, 22], [75, 18], [71, 15], [66, 12], [61, 10], [56, 9], [51, 10],
+];
+---
+
+<svg viewBox="0 0 100 100" shape-rendering="crispEdges" fill="currentColor"
+  role="img" aria-label="Pixel-art Kickoutchi pocket pet with a sneaker kicking a squatter on its LCD">
+  <defs>
+    <g id="bead">
+      <path d="M-1-2h2v1h1v2H1v1h-2V1h-1v-2h1z"/>
+      <path fill="#aaa99f" d="M-1-1h2v2h-2z"/>
+      <path fill="white" d="M-1-1h1v1h-1z"/>
+    </g>
+    <g id="key">
+      <path d="M-3-5h6v1h1v1h1v6H4v1H3v1h-6V4h-1V3h-1v-6h1v-1h1z"/>
+      <path fill="#c6bda8" d="M-2-3h4v1h1v4H2v1h-4V2h-1v-4h1z"/>
+      <path fill="#fffdf3" d="M-2-3h4v1h1v2H2v1H1v1h-3V1h-1v-3h1z"/>
+    </g>
+  </defs>
+
+  <!-- Ball chain, eyelet and shell -->
+  <polygon points={beads.join(" ")} fill="none" stroke="currentColor" stroke-width="1.5" />
+  {beads.map(([x, y]) => <use href="#bead" x={x} y={y} />)}
+  <path d="M41 12V8h2V6h6v2h2v4z"/>
+  <path fill="#fdf9ea" d="M43 13V9h1V8h4v1h1v4z"/>
+  <path d="M37 11h18v2h6v2h4v3h4v3h3v4h2v4h2v5h2v5h1v6h2v7h1v13h-1v6h-2v5h-3v5h-4v4h-5v3h-6v2h-5v2H36v-2h-5v-2h-6v-3h-5v-4h-4v-5h-3v-5h-2v-6h-1V52h1v-7h2v-6h1v-5h2v-5h2v-4h2v-4h3v-3h4v-3h4v-2h6z"/>
+  <path fill="#d2c7af" d="M38 13h16v2h5v2h4v3h4v3h3v4h2v4h2v5h2v5h1v6h2v6h1v11h-1v6h-2v5h-3v4h-4v4h-4v3h-6v2h-5v2H37v-2h-5v-2h-6v-3h-4v-4h-4v-4h-3v-5h-2v-6h-1V53h1v-6h2v-6h1v-5h2v-5h2v-4h2v-4h3v-3h4v-3h4v-2h5z"/>
+  <path fill="#f9f5e9" d="M38 13h16v2h5v2h4v3h4v4h2v5h2v4h2v5h2v6h1v7h1v13h-2v6h-2v4h-3v4h-4v3h-5v2h-6v2H34v-1h-6v-2h-5v-3h-5v-4h-3v-5h-2v-6h-1V53h1v-6h2v-6h1v-5h2v-5h2v-4h2v-4h3v-3h4v-3h4v-2h5z"/>
+  <path fill="white" d="M14 58v-7h1v-5h1v-4h1v-4h1v-3h2v5h-1v5h-1v6h-1v7zM22 30v-4h2v-3h2v-2h3v-2h3v-2h4v-1h5v2h-6v2h-4v2h-3v3h-2v3h-2v2zM14 60h3v3h-3z"/>
+  <path fill="#b9ac92" d="M74 72h1v2h-1zm-2 4h1v1h-1zm-5 5h1v1h-1zm-2 1h1v1h-1zm-7 4h1v1h-1zm-5 1h1v1h-1zm-4 1h1v1h-1z"/>
+  <use href="#bead" x="46" y="10"/>
+  <use href="#bead" x="49" y="6"/>
+
+  <!-- Kickoutchi lettering -->
+  <g transform="translate(27 21)">
+    <path d="M0 0h1v2h1V1h1V0h1v2H3v1H2v1h1v1h1v1H2V4H1v2H0zM5 0h1v1H5zm0 2h1v4H5zM7 2h3v1H8v2h2v1H7zM11 0h1v3h1V2h2v1h-1v1h-1v1h2v1h-2V5h-1v1h-1z"/>
+    <path transform="translate(-1)" fill-rule="evenodd" d="M17 2h4v4h-4zm1 1v2h2V3z"/>
+    <path transform="translate(-1)" d="M22 2h1v3h2V2h1v4h-4zM28 1h1v1h1v1h-1v2h1v1h-2V3h-1V2h1zM31 2h3v1h-2v2h2v1h-3zM35 0h1v2h2v4h-1V3h-1v3h-1zM39 0h1v1h-1zm0 2h1v4h-1z"/>
+  </g>
+
+  <!-- Recessed LCD -->
+  <path fill="#c9bda5" d="M22 29h48v2h2v2h2v29h-2v2h-2v2H22v-2h-2v-2h-2V33h2v-2h2z"/>
+  <path d="M23 29h46v1h2v2h1v29h-1v2h-2v1H23v-1h-2v-2h-1V32h1v-2h2z"/>
+  <path fill="#8d9d65" d="M23 32h46v1h1v27h-1v1H23v-1h-1V33h1z"/>
+  <path fill="#c9d6a0" d="M24 34h45v1h1v25h-1v1H24z"/>
+  <path fill="#deebba" d="M24 34h7v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1zm0 9h1v-1h1v-1h1v-1h1v-1h1v2h-1v1h-1v1h-1v1h-1v1h-1z"/>
+
+  <g class="idle" fill="#26371d">
+    <!-- High-top, laces and sole -->
+    <path d="M27 39h2v-1h2v-1h5v1h2v2h2v2h2v2h3v-1h4v1h2v1h1v4h-2v1h-2v1h-2v1h-2v1h-2v1h-2v1h-2v1h-2v1h-5v-1h-2v-4h-1v-6h-1v-2h-1v-4h1z"/>
+    <path fill="#607442" d="M28 40h2v-1h2v-1h3v2h-3v1h-2v1h-2zM30 46h2v3h2v1h-2v1h-2z"/>
+    <path fill="#eef2c8" d="M33 42h2v-1h2v1h-1v1h-3zm2 2h2v-1h2v1h-1v1h-3zm3 2h2v-1h2v1h-1v1h-3zM32 46h1v1h2v1h-2v1h-1z"/>
+    <path fill="#eef2c8" d="M31 53h2v-1h2v-1h2v-1h2v-1h2v-1h2v-1h2v-1h1v-1h3v1h1v2h-2v1h-2v1h-2v1h-2v1h-2v1h-2v1h-2v1h-2v1h-2v-1h-1z"/>
+    <!-- Impact marks and port squatter -->
+    <path d="M54 43v-2h1v-2h1v3h-1v1zm2 1h2v-1h1v1h-1v1h-2zm-6 7h3v1h-3zm-2 3h3v1h-3zm5-7h1v1h-1z"/>
+    <path d="M58 46h1v1h4v-1h1v2h2v2h1v5h-2v1h1v1h-3v-2h-4v2h-3v-1h1v-1h-2v-5h1v-2h2z"/>
+    <path fill="#eef2c8" d="M58 50h2v3h-2zm4 0h2v3h-2z"/>
+    <path fill="#85975d" d="M26 58h3v1h-3zm5 0h9v1h-9zm11 0h2v1h-2zm4 0h5v1h-5zm9 0h12v1H55z"/>
+  </g>
+
+  <use href="#key" x="31" y="72"/>
+  <use href="#key" x="61" y="72"/>
+  <path d="M43 69h6v1h2v2h1v6h-1v2h-2v1h-6v-1h-2v-2h-1v-6h1v-2h2z"/>
+  <path fill="#ae3011" d="M44 71h4v1h2v6h-2v1h-4v-1h-2v-6h2z"/>
+  <path fill="var(--kick)" d="M44 71h4v1h1v4h-1v1h-5v-1h-1v-4h2z"/>
+  <path fill="#ffb38f" d="M43 73h1v-1h2v1h-1v1h-2z"/>
+  <path d="M41 83h2v1h-2zm4 0h2v1h-2zm4 0h2v1h-2zm-6 2h2v1h-2zm4 0h2v1h-2z"/>
+</svg>
+
+<style>
+  :global(.stage[data-state]) .idle {
+    display: none;
+  }
+</style>

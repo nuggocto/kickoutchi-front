@@ -30,33 +30,33 @@ const { text, class: className = "" } = Astro.props;
     const buttons = document.querySelectorAll<HTMLButtonElement>(".copy-button:not([data-wired])");
     for (const button of buttons) {
       button.dataset.wired = "true";
+      let timeout: number;
       button.addEventListener("click", async () => {
         const text = button.dataset.clipboard ?? "";
+        let copied = false;
         try {
           await navigator.clipboard.writeText(text);
-          showCopied(button);
+          copied = true;
         } catch {
-          const label = button.querySelector(".copy-label");
-          if (label) label.textContent = "Select and copy manually";
+          // Browsers can deny clipboard access even on a secure origin.
         }
+        window.clearTimeout(timeout);
+        showFeedback(button, copied);
+        timeout = window.setTimeout(() => showFeedback(button), copied ? 1600 : 4000);
       });
     }
   }
 
-  function showCopied(button: HTMLButtonElement) {
+  function showFeedback(button: HTMLButtonElement, copied?: boolean) {
     const copyIcon = button.querySelector(".icon-copy");
     const checkIcon = button.querySelector(".icon-check");
     const label = button.querySelector(".copy-label");
-    copyIcon?.classList.add("hidden");
-    checkIcon?.classList.remove("hidden");
-    if (label) label.textContent = "Copied";
-    button.classList.add("text-accent", "border-accent");
-    window.setTimeout(() => {
-      copyIcon?.classList.remove("hidden");
-      checkIcon?.classList.add("hidden");
-      if (label) label.textContent = "Copy";
-      button.classList.remove("text-accent", "border-accent");
-    }, 1600);
+    button.toggleAttribute("data-feedback", copied !== undefined);
+    copyIcon?.classList.toggle("hidden", !!copied);
+    checkIcon?.classList.toggle("hidden", !copied);
+    if (label) label.textContent = copied === undefined ? "Copy" : copied ? "Copied" : "Select and copy manually";
+    button.classList.toggle("text-accent", !!copied);
+    button.classList.toggle("border-accent", !!copied);
   }
 
   wireCopyButtons();

@@ -1,748 +1,459 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import CopyButton from "../components/CopyButton.astro";
-import SquatterScene from "../components/SquatterScene.astro";
+import Meadow from "../components/landing/Meadow.astro";
+import PocketDemo from "../components/landing/PocketDemo.astro";
+import Squatter from "../components/landing/Squatter.astro";
 import { INSTALL_METHODS } from "../data/install-methods";
-import { PLATFORM_SUPPORT } from "../data/package-status";
-import { LINKS } from "../data/links";
+import { LINKS, SITE } from "../data/links";
+import SignOff from "../components/landing/SignOff.astro";
+import { COMMANDS } from "../data/command-examples";
+import { MAIN_NAV, FOOTER_NAV } from "../data/nav";
 
-/*
-  Three type sizes only: text-sm (commands, notes), text-lg (reading),
-  text-display (headlines). Three families: pixel for headlines, grotesk for
-  reading, mono for anything you can type. The page is plain black: no
-  filled panels, no shadows. Kick orange is spent on the boot and the two
-  buttons that act.
-*/
+const installers = [
+  { id: "installer-unix", label: "macOS / Linux" },
+  { id: "installer-windows", label: "Windows" },
+  { id: "homebrew", label: "Homebrew" },
+].map(({ id, label }) => ({
+  id, label, code: INSTALL_METHODS.find((m) => m.id === id)!.commands[0].code
+}));
 
-const method = (id: string) => INSTALL_METHODS.find((m) => m.id === id)!;
-const unix = method("installer-unix");
-const windows = method("installer-windows");
-
-type Line = { kind: "cmd" | "out" | "dim" | "ok"; text: string };
-const cmd = (text: string): Line => ({ kind: "cmd", text });
-const out = (text: string): Line => ({ kind: "out", text });
-const dim = (text: string): Line => ({ kind: "dim", text });
-const ok = (text: string): Line => ({ kind: "ok", text });
-
-const COMMANDS: { id: string; title: string; body: string; href: string; link: string; lines: Line[] }[] = [
-  {
-    id: "list",
-    title: "Find the owner",
-    body: "Port 3000 is busy. Check which process holds it before doing anything, or add --json for scripts.",
-    href: "/docs/cli",
-    link: "List and filter ports",
-    lines: [
-      cmd("kick list --port 3000"),
-      out("PROTO  ADDRESS    PORT  PID    PROCESS  STATE"),
-      out("TCP    127.0.0.1  3000  18422  node     LISTEN"),
-    ],
-  },
-  {
-    id: "inspect",
-    title: "Inspect the process tree",
-    body: "Dev servers love leaving worker processes behind. Inspect shows the process tree, its group, and the command to clear it without touching anything.",
-    href: "/docs/scoped-kills",
-    link: "Inspect and scoped kills",
-    lines: [
-      cmd("kick inspect --port 3000"),
-      out("Target: PID 18422 (node)"),
-      out("  Command: node server.mjs"),
-      out("  Ports: TCP 127.0.0.1:3000"),
-      dim("  … ancestors and siblings"),
-      out("Tree (3 processes):"),
-      out("  PID 18422 (node) [TCP 127.0.0.1:3000]"),
-      out("    PID 18431 (vite)"),
-      out("    PID 18444 (esbuild)"),
-      ok("To terminate this tree: kick kill --pid 18422 --tree"),
-    ],
-  },
-  {
-    id: "why",
-    title: "Explain bind failures",
-    body: "Hit \"address already in use\"? Why tries binding the port itself and tells you what blocked it, even when the owner is hidden.",
-    href: "/docs/watch-and-why",
-    link: "Understand bind failures",
-    lines: [
-      cmd("kick why 3000"),
-      out("TCP 127.0.0.1:3000  in use by PID 18422 (node)"),
-      ok("TCP [::1]:3000      free"),
-      dim("add --verbose for every probe, evidence item, and gap"),
-    ],
-  },
-  {
-    id: "watch",
-    title: "Watch it change",
-    body: "One line per change as servers bind, release, or get replaced. Pipe it anywhere.",
-    href: "/docs/watch-and-why",
-    link: "Watch ports live",
-    lines: [
-      cmd("kick watch --port 5173"),
-      out("BIND TCP 127.0.0.1:5173 listen owners=21077 filter=matched certainty=proven"),
-      out("RELEASE TCP 127.0.0.1:5173 listen owners=21077 filter=matched certainty=proven"),
-      dim("  … observed timestamps trimmed"),
-    ],
-  },
-  {
-    id: "kill",
-    title: "Kick it out",
-    body: "Kill one process or a batch. Kickoutchi asks you to confirm, re-verifies the target right before sending the signal, and checks that it actually exited.",
-    href: "/docs/safety",
-    link: "How confirmation works",
-    lines: [
-      cmd("kick kill --pid 18422"),
-      out("Terminate PID 18422 (node)"),
-      out("Scope: process"),
-      out("Ports: TCP 127.0.0.1:3000"),
-      out("Command: kill 18422"),
-      out("Type y to confirm, or press Enter to cancel: y"),
-      ok("sent SIGTERM to PID 18422 (node)"),
-      ok("PID 18422 (node) exited"),
-      ok("confirmed target ports are no longer visible"),
-    ],
-  },
-];
-
-const KEYS = [
-  { key: "↵", label: "Details" },
-  { key: "x", label: "Terminate" },
-  { key: "X", label: "Force kill" },
-  { key: "t", label: "Kill tree" },
-  { key: "/", label: "Search" },
-  { key: "m", label: "Full report" },
-  { key: "?", label: "Help" },
-  { key: "q", label: "Quit" },
-];
-
-const PIPELINE = [
-  { title: "Find", body: "Takes one snapshot tying every socket to its owner." },
-  { title: "Inspect", body: "Shows the process tree and group without stopping anything." },
-  { title: "Confirm", body: "Asks for y, tree, force, or a protected PID." },
-  { title: "Re-check", body: "Re-reads process identity, ports, and protection status." },
-  { title: "Signal", body: "Sends SIGTERM by default, or aborts if anything changed." },
-];
-
-const CHANNELS = [
-  { name: "Homebrew", where: "macOS, Linux", code: method("homebrew").commands[0].code },
-  { name: "Scoop", where: "Windows", code: method("scoop").commands.map((c) => c.code).join("\n") },
-  { name: "AUR", where: "Arch", code: method("aur-bin").commands[0].code },
-  { name: "Nix", where: "Linux", code: method("nix").commands[0].code },
-  { name: "Cargo", where: "Anywhere Rust runs", code: method("cargo").commands[0].code },
-];
 ---
 
-<Layout>
-  <div class="landing">
-    <!-- Hero: the pitch, the install line, and a port with a squatter on it -->
-    <section class="hero">
-      <div class="wrap">
-        <div class="split hero-top">
-          <h1 class="headline font-pixel text-display">Your ports have squatters. Kick them out.</h1>
+<Layout landing>
+  <header class="wrap masthead" slot="header">
+    <a class="brand" href="/" aria-label="Kickoutchi home"><Squatter /> Kickoutchi</a>
+    <nav aria-label="Primary">
+      {MAIN_NAV.map(item => (
+        <a href={item.href} aria-label={item.label} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined}>
+          {item.external && (
+        <svg class="size-5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
+        </svg>
+          )}
+          <span>{item.label}</span>
+          {item.external && <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>}
+        </a>
+      ))}
+    </nav>
+  </header>
 
-          <div class="min-w-0">
-            <p class="text-lg text-muted">
-              Kickoutchi is a TUI and CLI for local ports. See what's holding a port, check its
-              child processes, and kill the stale dev server without accidentally hitting the wrong
-              PID.
-            </p>
+  <section class="hero wrap">
+    <div class="pitch">
+      <h1>Port busy?<br/><em>Kick it out.</em></h1>
+      <p>Kickoutchi finds what’s using your local ports and safely stops stale dev servers, right from your terminal.</p>
+    </div>
 
-            <div id="quick-install" class="quick-install mt-6 scroll-mt-24">
-              <fieldset class="platforms">
-                <legend class="sr-only">Install for your platform</legend>
-                <input class="sr-only" type="radio" name="install-platform" id="install-unix" value="unix" checked />
-                <label for="install-unix" class="text-sm">Linux &amp; macOS</label>
-                <input class="sr-only" type="radio" name="install-platform" id="install-windows" value="windows" />
-                <label for="install-windows" class="text-sm">Windows</label>
-              </fieldset>
-              <div class="install-cmd unix-command">
-                <pre class="font-mono text-sm"><code>{unix.commands[0].code}</code></pre>
-                <CopyButton text={unix.commands[0].code} class="shrink-0 bg-transparent!" />
+    <PocketDemo />
+
+    <fieldset id="quick-install" class="installer">
+      <legend class="sr-only">Install Kickoutchi</legend>
+      {installers.map((item, index) => (
+        <>
+          <input type="radio" name="platform" id={item.id} class="sr-only" checked={index === 0}/>
+          <label for={item.id}>{item.label}</label>
+          <div class="command">
+            <code>{item.code.split("://").map((part, i) => <>{i > 0 && <>://<wbr/></>}{part}</>)}</code>
+            <CopyButton text={item.code}/>
+          </div>
+        </>
+      ))}
+      <a class="link" href="/install">All install methods <span aria-hidden="true">→</span></a>
+    </fieldset>
+  </section>
+  <Meadow />
+
+  <section class="wrap walkthrough" id="see-it">
+    <div>
+      <h2>Run <em>kick.</em></h2>
+      <p>Type <code>kick</code> in a new terminal to browse open ports. Select a row to see the process, its parent, and the command that started it.</p>
+      <ul class="shortcuts" aria-label="Terminal keyboard shortcuts">
+        <li><kbd>/</kbd> Search</li>
+        <li><kbd>↵</kbd> Details</li>
+        <li><kbd>x</kbd> Terminate</li>
+      </ul>
+      <a href="/docs/tui" class="link">TUI walkthrough <span aria-hidden="true">→</span></a>
+    </div>
+    <fieldset class="preview">
+      <legend class="sr-only">Terminal screenshots</legend>
+      <input type="radio" name="preview" id="browse" class="sr-only" checked />
+      <label for="browse">Open ports</label>
+      <a href="/previews/kickoutchi-tui.webp" target="_blank" rel="noopener noreferrer">
+        <img src="/previews/kickoutchi-tui.webp" width="1320" height="624" loading="lazy" alt="Open the full terminal screenshot showing a selected Node process on port 3000."/>
+      </a>
+      <input type="radio" name="preview" id="confirm" class="sr-only"/>
+      <label for="confirm">Confirm a kill</label>
+      <a href="/previews/kickoutchi-confirm.webp" target="_blank" rel="noopener noreferrer">
+        <img src="/previews/kickoutchi-confirm.webp" width="1320" height="624" loading="lazy" alt="Open the full confirmation screenshot showing the ports held by the selected process."/>
+      </a>
+    </fieldset>
+  </section>
+
+  <section class="wrap cli">
+    <h2>Try the <em>CLI.</em></h2>
+    <fieldset>
+      <legend class="sr-only">Command examples</legend>
+      {COMMANDS.map((c, i) => (
+        <>
+          <input type="radio" name="verb" class="sr-only" id={`verb-${c.id}`} checked={i === 0} />
+          <label for={`verb-${c.id}`}><span class="prefix">kick </span>{c.id}</label>
+          <div class="example">
+            <div>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+              <a class="link" href={c.href}>{c.link} <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="transcript">
+              <div class="command">
+                <code>{c.lines[0].text}</code>
+                <CopyButton text={c.lines[0].text} />
               </div>
-              <div class="install-cmd windows-command">
-                <pre class="font-mono text-sm"><code>{windows.commands[0].code}</code></pre>
-                <CopyButton text={windows.commands[0].code} class="shrink-0 bg-transparent!" />
-              </div>
-              <p class="mt-3 text-sm text-muted">
-                Open a new terminal, then run <code class="font-mono text-fg">kick</code>. Or use{" "}
-                <a href="/install" class="ink-link">Homebrew, Scoop, AUR, Nix, or Cargo</a>.
-              </p>
+              <pre class:list={{ tableOutput: c.id === "list" }} tabindex={c.id === "list" ? 0 : undefined}><code>{c.lines.slice(1).map((line) => (
+                <span class={line.kind}>{line.text}</span>
+              ))}</code></pre>
             </div>
           </div>
-        </div>
+        </>
+      ))}
+    </fieldset>
+  </section>
 
-        <div class="hero-scene">
-          <SquatterScene />
-        </div>
+  <section class="wrap safety">
+    <h2>Kick <em>safely.</em></h2>
+    <div>
+      <p>By default, you stop a single process. You can also choose its whole tree. Either way, Kickoutchi checks the target again after you confirm. If the port changed hands, it cancels the kill.</p>
+      <a class="link" href="/docs/safety">How safety checks work <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <SignOff />
+  <footer class="wrap" slot="footer">
+    <div>
+      <a href="#" class="brand"><Squatter/>Kickoutchi</a>
+      <a href={LINKS.releases}>v{SITE.version}</a>
+      <a href={LINKS.license}>MIT License</a>
+    </div>
+    {FOOTER_NAV.map(group => (
+      <div>
+        <h3>{group.title}</h3>
+        {group.items.map(item => <a href={item.href}>{item.label}</a>)}
       </div>
-      <div class="ground" aria-hidden="true"></div>
-    </section>
-
-    <!-- The real TUI -->
-    <section id="see-it" class="wrap band scroll-mt-20">
-      <div class="split">
-        <h2 class="headline font-pixel text-display">Browse what's listening.</h2>
-        <p class="text-lg text-muted">
-          Run <code class="font-mono text-fg">kick</code> with no arguments to browse every open
-          port and inspect whatever you select. Nothing gets killed until you ask.
-        </p>
-      </div>
-
-      <figure class="mt-12">
-        <div class="screen overflow-x-auto" tabindex="0" role="region" aria-label="Kickoutchi TUI screenshot. Scroll horizontally to see the full terminal on smaller screens.">
-          <img src="/previews/kickoutchi-tui.webp" alt="Kickoutchi showing a selected Node.js process on port 3000, its listening address, process details, and keyboard shortcuts for inspecting or terminating it." width="1320" height="624" class="block w-full min-w-[680px]" loading="lazy" />
-        </div>
-        <figcaption class="mt-3 flex flex-wrap justify-between gap-2 text-sm text-faint">
-          <span>Captured from a real session with a local demo server.</span>
-          <a href="/previews/kickoutchi-tui.webp" target="_blank" rel="noopener noreferrer" class="ink-link">View full size</a>
-        </figcaption>
-      </figure>
-
-      <ul class="keys mt-10" aria-label="Main TUI keys">
-        {KEYS.map((k) => (
-          <li class="key-item">
-            <kbd class="key font-mono text-lg">{k.key}</kbd>
-            <span class="text-sm text-muted">{k.label}</span>
-          </li>
-        ))}
-      </ul>
-
-      <details class="confirm-peek mt-8">
-        <summary class="text-sm">See the confirmation step</summary>
-        <p class="mt-3 max-w-2xl text-sm text-muted">
-          The prompt lists the process, every port it holds, and any warnings before you confirm.
-        </p>
-        <div class="screen mt-4 overflow-x-auto" tabindex="0" role="region" aria-label="Termination confirmation screenshot. Scroll horizontally on smaller screens.">
-          <img src="/previews/kickoutchi-confirm.webp" alt="The confirmation dialog identifies the Node.js process, lists its ports 3000, 5173, and 8080, and offers y to confirm or Escape to cancel." width="1320" height="624" class="block w-full min-w-[680px]" loading="lazy" />
-        </div>
-      </details>
-    </section>
-
-    <!-- The CLI: five commands, one transcript at a time -->
-    <section class="wrap band">
-      <div class="split">
-        <h2 class="headline font-pixel text-display">Or use the CLI.</h2>
-        <p class="text-lg text-muted">
-          If you already know the port, five commands do the work. All of these use the real output
-          format.
-        </p>
-      </div>
-
-      <div class="verbs mt-12">
-        <fieldset class="verb-list">
-          <legend class="sr-only">Command</legend>
-          {COMMANDS.map((c, i) => (
-            <>
-              <input class="sr-only" type="radio" name="verb" id={`verb-${c.id}`} checked={i === 0} />
-              <label for={`verb-${c.id}`} class="verb">
-                <span class="verb-cmd font-mono text-lg">kick {c.id}</span>
-                <span class="verb-title text-sm">{c.title}</span>
-              </label>
-            </>
-          ))}
-        </fieldset>
-
-        {COMMANDS.map((c) => (
-          <div class="verb-panel" data-panel={c.id}>
-            <p class="max-w-xl text-lg text-muted">{c.body}</p>
-            <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              <a href={c.href} class="ink-link">{c.link}</a>
-              <CopyButton text={c.lines[0].text} class="bg-transparent!" />
-            </div>
-            <pre class="transcript mt-8 font-mono text-sm"><code>{c.lines.map((line) => (
-              <span class:list={["line", `is-${line.kind}`]}>{line.kind === "cmd" && <span class="prompt">$ </span>}{line.text}</span>
-            ))}</code></pre>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Safety: the path every kick walks -->
-    <section class="wrap band">
-      <div class="split">
-        <h2 class="headline font-pixel text-display">Clear the right process.</h2>
-        <p class="text-lg text-muted">
-          A PID can be reused and a port can change hands between two keystrokes. Every kill goes
-          through the same checks and aborts if the target changed since you confirmed it.
-        </p>
-      </div>
-
-      <div class="split mt-12 safety">
-        <ol class="path">
-          {PIPELINE.map((step, i) => (
-            <li class="step">
-              <span class="step-n font-mono text-sm" aria-hidden="true">{i + 1}</span>
-              <h3 class="step-title font-pixel text-lg">{step.title}</h3>
-              <p class="step-body text-lg text-muted">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-
-        <div class="min-w-0">
-          <ul class="facts">
-            <li class="text-lg">Targets one process by default; trees and groups only run when you ask.</li>
-            <li class="text-lg">Protected processes need the PID or name typed, and <code class="font-mono text-sm">--yes</code> can't skip it.</li>
-            <li class="text-lg">If a target changes or can't be verified, Kickoutchi refuses instead of guessing.</li>
-          </ul>
-          <a href="/docs/safety" class="ink-link mt-6 inline-block text-sm">Read how the safety checks work</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Platforms and channels -->
-    <section class="wrap band">
-      <div class="split">
-        <h2 class="headline font-pixel text-display">Runs natively everywhere.</h2>
-        <p class="text-lg text-muted">
-          Reads OS socket tables directly on Linux, macOS, and Windows with no background daemon.
-          Both <code class="font-mono text-fg">kickoutchi</code> and the shorter <code class="font-mono text-fg">kick</code> alias ship together.
-        </p>
-      </div>
-
-      <dl class="platform-list mt-12">
-        {PLATFORM_SUPPORT.map((p) => (
-          <div>
-            <dt class="font-pixel text-lg">{p.platform}</dt>
-            <dd class="mt-1 text-sm text-muted">{p.detail}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <ul class="channels mt-12">
-        {CHANNELS.map((c) => (
-          <li class="channel">
-            <p class="channel-head">
-              <span class="text-lg font-bold">{c.name}</span>
-              <span class="text-sm text-faint">{c.where}</span>
-            </p>
-            <pre class="font-mono text-sm"><code>{c.code}</code></pre>
-            <CopyButton text={c.code} class="shrink-0 justify-self-start bg-transparent!" />
-          </li>
-        ))}
-      </ul>
-      <a href="/install" class="ink-link mt-6 inline-block text-sm">Every install method, with checksums and updates</a>
-    </section>
-
-    <!-- Send-off -->
-    <section class="wrap band">
-      <div class="split finale">
-        <h2 class="headline font-pixel text-display">Clear the swamp.</h2>
-        <div class="min-w-0">
-          <p class="text-lg text-muted">Reclaim your local ports. Free and open source under MIT.</p>
-          <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <a href="/install" class="btn-kick font-pixel text-lg">Install Kickoutchi</a>
-            <a href="/docs" class="ink-link text-lg">Read the docs</a>
-            <a href={LINKS.github} target="_blank" rel="noopener noreferrer" class="ink-link text-lg">Source on GitHub</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
+    ))}
+  </footer>
 </Layout>
 
 <style>
-  /* ---- Page frame ---- */
+  :global(html.landing) {
+    color-scheme: light;
+    --bg: white;
+    --fg: #161814;
+    --muted: #545650;
+    --kick: #f3491c;
+    --accent: #b82e0a;
+    --ring: var(--accent);
+    --text-lg: 1.25rem;
+    --text-display: clamp(3rem, 8.05vw, 7rem);
+    --accent-fg: white;
+  }
   .wrap {
-    width: 100%;
-    max-width: 72rem;
+    width: min(85%, 71rem);
     margin-inline: auto;
-    padding-inline: 1rem;
   }
-  .band {
-    padding-top: clamp(6rem, 12vw, 10rem);
+  .masthead, nav, nav a, .brand {
+    display: flex;
+    align-items: center;
   }
-  /* One two-column rhythm for the whole page: wide left, narrow right. */
-  .split {
-    display: grid;
-    gap: 1.5rem;
+  .masthead {
+    justify-content: space-between;
+    padding-block: 2rem;
   }
-  @media (min-width: 1024px) {
-    .split {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      align-items: end;
-      column-gap: 3rem;
-    }
+  .brand {
+    gap: .6rem;
+    font: 700 var(--text-lg)/1 var(--font-pixel);
+    letter-spacing: -.025em;
   }
-  .headline {
-    max-width: 24ch;
-    margin: 0;
-    font-weight: 500;
-    line-height: 0.95;
-    letter-spacing: -0.01em;
+  .brand:hover :global(svg) { rotate: -10deg; }
+  .brand :global(svg) {
+    transition: rotate 150ms ease;
+    width: 2rem;
   }
-
-  .ink-link {
+  nav, fieldset, .link, footer {
+    font: 500 var(--text-sm)/1.5 var(--font-mono);
+  }
+  nav {
+    gap: 2.4rem;
+  }
+  nav a {
+    min-height: 2.5rem;
+    gap: .5rem;
+  }
+  nav a:last-child {
+    margin-left: .5rem;
+  }
+  a:hover, label:hover {
     color: var(--accent);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
   }
-  .ink-link:hover {
-    color: var(--fg);
-  }
-
-  /* ---- Hero ---- */
   .hero {
-    overflow-x: clip;
-    padding-top: clamp(2.5rem, 5vw, 4rem);
-  }
-  .hero-top {
-    align-items: start;
-  }
-  .hero-scene {
-    margin-top: clamp(2.5rem, 5vw, 4rem);
-  }
-  /* The ground the digits stand on: a row of pixels across the whole page. */
-  .ground {
-    height: 4px;
-    background: repeating-linear-gradient(90deg, var(--border-strong) 0 8px, transparent 8px 16px);
-  }
-
-  .platforms {
-    display: flex;
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .platforms label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    color: var(--muted);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .platforms label::before {
-    content: "";
-    width: 0.5rem;
-    height: 0.5rem;
-    border: 2px solid var(--faint);
-  }
-  .platforms label:hover {
-    color: var(--fg);
-  }
-  .platforms input:checked + label {
-    color: var(--fg);
-  }
-  .platforms input:checked + label::before {
-    border-color: var(--accent);
-    background: var(--accent);
-  }
-  .platforms input:focus-visible + label {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-  .quick-install:has(#install-unix:checked) .windows-command,
-  .quick-install:has(#install-windows:checked) .unix-command {
-    display: none;
-  }
-  .install-cmd {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.85rem 0.85rem 0.85rem 1rem;
-    border: 2px solid var(--border-strong);
-  }
-  .install-cmd pre {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-  .install-cmd code::before {
-    content: "$ ";
-    color: var(--term-accent);
-  }
-
-  /* ---- Screens ---- */
-  .screen {
-    border: 2px solid var(--border-strong);
-  }
-  .keys {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: 1.1fr 1fr;
+    column-gap: 4%;
+    align-content: center;
+    padding-block: clamp(1.5rem, 25svh - 10rem, 6rem) clamp(1.5rem, 20svh - 8rem, 5rem);
   }
-  @media (min-width: 640px) {
-    .keys {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+  .hero :global(.stage) {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
   }
-  @media (min-width: 1024px) {
-    .keys {
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-    }
+  .pitch {
+    align-self: end;
   }
-  .key-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .key {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 2px solid var(--fg);
-    color: var(--fg);
+  h1, h2 {
+    font-size: var(--text-display);
+    line-height: .96;
+    letter-spacing: -.072em;
+    word-spacing: .025em;
     font-weight: 700;
+    margin-left: -.05em;
   }
-  .confirm-peek summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    cursor: pointer;
-    color: var(--accent);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+  em {
+    font-family: var(--font-pixel);
+    font-style: normal;
+    letter-spacing: -.048em;
+    color: var(--kick);
   }
-
-  /* ---- Verbs ---- */
-  .verbs {
-    display: grid;
-    gap: 2rem;
+  p {
+    margin-top: 1.35rem;
+    font: 450 var(--text-lg)/1.5 var(--font-sans);
+    letter-spacing: -.025em;
+    color: #41433e;
+    text-wrap: pretty;
   }
-  @media (min-width: 1024px) {
-    .verbs {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-      column-gap: 3rem;
-    }
+  .pitch p {
+    max-width: 26em;
   }
-  .verb-list {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-top: 2px solid var(--border-strong);
+  .installer {
+    margin-top: 1.65rem;
+    max-width: 32.5rem;
+    align-self: start;
   }
-  .verb {
+  fieldset {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 1rem;
-    padding: 0.9rem 0 0.9rem 1.5rem;
-    border-bottom: 2px solid var(--border-strong);
-    color: var(--faint);
-    cursor: pointer;
-    position: relative;
-  }
-  .verb::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 0.5rem;
-    height: 0.5rem;
-    translate: 0 -50%;
-    background: var(--kick);
-    visibility: hidden;
-  }
-  .verb-cmd {
-    color: var(--muted);
-    font-weight: 600;
-  }
-  .verb:hover .verb-cmd {
-    color: var(--fg);
-  }
-  .verb-list input:checked + .verb {
-    color: var(--muted);
-  }
-  .verb-list input:checked + .verb::before {
-    visibility: visible;
-  }
-  .verb-list input:checked + .verb .verb-cmd {
-    color: var(--fg);
-  }
-  .verb-list input:focus-visible + .verb {
-    outline: 2px solid var(--ring);
-    outline-offset: -2px;
-  }
-  .verb-panel {
-    display: none;
+    gap: 0 1.8rem;
     min-width: 0;
-    padding-top: 0.9rem;
   }
-  .verbs:has(#verb-list:checked) [data-panel="list"],
-  .verbs:has(#verb-inspect:checked) [data-panel="inspect"],
-  .verbs:has(#verb-why:checked) [data-panel="why"],
-  .verbs:has(#verb-watch:checked) [data-panel="watch"],
-  .verbs:has(#verb-kill:checked) [data-panel="kill"] {
-    display: block;
+  label {
+    padding-block: .6rem;
+    color: var(--muted);
+    cursor: pointer;
   }
-  .transcript {
-    margin-bottom: 0;
-    line-height: 1.7;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  input:focus-visible + label {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
   }
-  /* On narrow screens a wrapped table row is unreadable, so scroll it. */
-  @media (max-width: 1023px) {
-    .transcript {
-      white-space: pre;
-      overflow-x: auto;
-    }
-  }
-  @media (min-width: 1024px) {
-    /* Tall enough for the longest transcript, so switching verbs never
-       moves the text underneath. */
-    .transcript {
-      min-height: calc(10 * 1.7em);
-    }
-  }
-  .transcript .line {
-    display: block;
-  }
-  .transcript .prompt {
-    color: var(--term-accent);
-  }
-  .transcript .is-cmd {
+  input:checked + label {
     color: var(--fg);
-    font-weight: 600;
+    font-weight: 700;
+    text-decoration: underline var(--kick) 2px;
+    text-underline-offset: .44rem;
   }
-  .transcript .is-out {
-    color: var(--term-out);
+  input:not(:checked) + label + * {
+    display: none;
   }
-  .transcript .is-dim {
-    color: var(--term-dim);
+  input + label + * {
+    order: 1;
+    width: 100%;
+    margin-top: .6rem;
   }
-  .transcript .is-ok {
+  .command {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding-left: 1rem;
+    border: 1.5px solid var(--fg);
+    border-radius: .6rem;
+    box-shadow: 0 2px 0 var(--fg);
+    min-height: 3.6rem;
+  }
+  .command::before {
+    content: "$";
+    color: var(--accent);
+    font-weight: bold;
+  }
+  .command code {
+    padding-block: .8rem;
+    overflow-wrap: anywhere;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+  .command :global(.copy-button) {
+    flex: none;
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    justify-content: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .command :global(.copy-button:hover) {
     color: var(--accent);
   }
-
-  /* ---- Safety ---- */
-  .safety {
-    align-items: start;
+  .command :global(.copy-button svg) {
+    width: 1.15rem;
+    height: 1.15rem;
   }
-  .path {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 2px solid var(--border-strong);
+  .command :global(.copy-button:not([data-wired])) {
+    display: none;
   }
-  .step {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    gap: 0.15rem 0.75rem;
-    align-items: baseline;
-    padding: 0.9rem 0;
-    border-bottom: 2px solid var(--border-strong);
-  }
-  .step-n {
-    color: var(--faint);
-  }
-  .step-title {
-    margin: 0;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-  }
-  .step-body {
-    grid-column: 2;
-    margin: 0;
-  }
-  @media (min-width: 640px) {
-    .step {
-      grid-template-columns: 1.5rem 7rem minmax(0, 1fr);
-    }
-    .step-body {
-      grid-column: 3;
-    }
-  }
-  .step:last-child .step-title {
-    color: var(--kick);
-  }
-  .facts {
-    display: grid;
-    gap: 1rem;
-    margin: 0;
-    padding: 0.9rem 0 0;
-    list-style: none;
-  }
-  .facts li {
+  .command :global(.copy-button[data-feedback]) {
     position: relative;
-    padding-left: 1.5rem;
   }
-  .facts li::before {
-    content: "";
+  .command :global(.copy-button[data-feedback] .copy-label) {
+    bottom: 100%;
+    right: 0;
+    width: max-content;
+    padding: .25rem .6rem;
+    border: 1px solid;
+    border-radius: .3rem;
+    background: white;
+    clip-path: none;
+    color: var(--fg);
+  }
+  .command :global(.copy-label) {
     position: absolute;
-    left: 0;
-    top: 0.6em;
-    width: 0.5rem;
-    height: 0.5rem;
-    background: var(--accent);
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
   }
-
-  /* ---- Platforms and channels ---- */
-  .platform-list {
-    display: grid;
-    gap: 1.5rem 3rem;
-    margin-bottom: 0;
-  }
-  @media (min-width: 768px) {
-    .platform-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .channels {
-    display: grid;
-    padding: 0;
-    list-style: none;
-    border-top: 2px solid var(--border-strong);
-  }
-  .channel {
-    display: grid;
-    gap: 0.5rem;
-    padding: 0.9rem 0;
-    border-bottom: 2px solid var(--border-strong);
-  }
-  @media (min-width: 768px) {
-    .channel {
-      grid-template-columns: 14rem minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 2rem;
-    }
-  }
-  .channel-head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    margin: 0;
-  }
-  .channel pre {
-    min-width: 0;
-    margin: 0;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  /* ---- Send-off ---- */
-  .btn-kick {
+  .link {
     display: inline-flex;
     align-items: center;
-    min-height: 3rem;
-    padding: 0 1.4rem;
-    border: 2px solid var(--kick);
-    background: var(--kick);
-    color: var(--kick-fg);
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    gap: .65rem;
+    margin-top: 1.3rem;
+    order: 2;
   }
-  .btn-kick:hover {
-    background: transparent;
-    color: var(--kick);
+  .link span {
+    transition: translate .15s;
   }
-  .btn-kick:focus-visible {
-    outline: 2px solid var(--fg);
-    outline-offset: 3px;
+  .link:hover span {
+    translate: 4px;
+  }
+  .walkthrough, .example, .safety {
+    display: grid;
+    grid-template-columns: 36% 58%;
+    gap: 6%;
+    align-items: center;
+  }
+  .walkthrough, .cli, .safety {
+    padding-block: clamp(4rem, 8vw, 8rem);
+    border-bottom: 1px dashed #bbb;
+  }
+  .shortcuts {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.4rem;
+    flex-wrap: wrap;
+    font: 500 var(--text-sm)/1.4 var(--font-mono);
+  }
+  kbd {
+    display: inline-block;
+    border: 1px solid;
+    border-radius: .25rem;
+    box-shadow: 0 2px var(--fg);
+    width: 1.6rem;
+    line-height: 1.5rem;
+    text-align: center;
+  }
+  .preview a { align-self: flex-start; }
+  .preview img {
+    width: 100%;
+    border-radius: .6rem;
+    cursor: zoom-in;
+  }
+  .cli fieldset { margin-top: 2.5rem; }
+  .example {
+    align-items: start;
+    border-top: 1px solid;
+    padding-top: 2rem;
+    min-height: 12rem;
+  }
+  h3 {
+    font: 700 var(--text-lg)/1.4 var(--font-sans);
+  }
+  h3 + p { margin-top: .5rem; }
+  .transcript { min-width: 0; }
+  .transcript pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+    margin-top: 1.4rem;
+    line-height: 1.7;
+  }
+  .transcript span { display: block; }
+
+  .transcript .tableOutput { white-space: pre; }
+  .ok { color: #40601e; }
+  .dim { color: var(--muted); }
+  .safety { grid-template-columns: 55% 39%; border: 0; padding-bottom: clamp(4rem, 6vw, 6rem); }
+  footer {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 2rem;
+    padding-block: 4rem;
+    border-top: 1px dashed #bbb;
+  }
+  footer div {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: .7rem;
+  }
+  footer a:not(.brand) { color: var(--muted); }
+  footer a:hover { color: var(--accent); }
+  @media (max-width: 1150px) {
+    .wrap { width: 90%; }
+    .command { gap: .5rem; padding-left: .7rem; }
+    .command code { letter-spacing: -.04em; }
+    :global(html.landing) { --text-lg: 1.125rem; }
+  }
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 53% 43%; }
+    .walkthrough, .example, .safety { grid-template-columns: 1fr; gap: 1.5rem; }
+    footer { grid-template-columns: repeat(2, 1fr); }
+    .preview { max-width: 100%; }
+  }
+  @media (max-width: 800px) {
+    :global(html.landing) { --text-display: clamp(3rem, 16.8vw, 6rem); }
+    .wrap { max-width: 34rem; }
+    .hero { grid-template-columns: 100%; padding-block: 1.3rem .75rem; }
+    .hero :global(.stage) { grid-area: auto; width: min(90%, 22rem); justify-self: center; margin-block: 1rem; }
+    .pitch { text-align: center; }
+    .pitch p { margin: 1rem auto 0; }
+    .masthead { padding-block: 1.2rem; }
+    nav { gap: 1rem; }
+    nav a:last-child { margin: 0; }
+    nav a:last-child span, nav a:last-child svg:last-child { display: none; }
+    .installer { margin-inline: auto; width: 100%; }
+    fieldset { column-gap: 1rem; }
+    .example { grid-template-columns: 100%; }
+    .cli label { letter-spacing: -.03em; }
+  }
+  @media (max-width: 510px) {
+    nav a:first-child { display: none; }
+    .brand { gap: .3rem; }
+    .brand :global(svg) { width: 1.5rem; }
+    nav, fieldset { column-gap: .8rem; }
+    .installer { justify-content: space-between; }
+    .installer label { letter-spacing: -.05em; }
+    .command { gap: .25rem; }
+    .command :global(.copy-button) { width: 2.8rem; }
+    .installer .command::before { display: none; }
+
+    .transcript pre { letter-spacing: -.05em; }
+    .cli .prefix { display: none; }
+    .cli fieldset { justify-content: space-between; }
+    footer { row-gap: 2.4rem; column-gap: 1rem; }
   }
 </style>
