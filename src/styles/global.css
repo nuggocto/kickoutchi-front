@@ -38,41 +38,55 @@
   --text-sm--line-height: 1.55;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.6;
-  --text-display: clamp(2.25rem, 1.05rem + 4.4vw, 4.75rem);
+  --text-display: clamp(2.25rem, 1.05rem + 4vw, 4rem);
   --text-display--line-height: 1;
 }
 
-/* Shared with the home page. Reserve bright orange for large type and
-   illustrations, and use the darker accent for links and focus rings. */
 :root {
   color-scheme: light;
-  --bg: #fff;
-  --fg: #161814;
-  --muted: #545650;
-  --faint: #60625c;
-  --border: #dedfd9;
-  --border-strong: #b7bab1;
-  --surface: #fff;
-  --surface-2: #f5f6f2;
-  --accent: #b82e0a;
+  --sky: #9bddfc;
+  --bg: #fffbef;
+  --fg: #152341;
+  --muted: #3e526a;
+  --faint: #4a5e79;
+  --border: #ccd6dc;
+  --border-strong: #8299ae;
+  --surface: #fffef9;
+  --surface-2: #e6f4f9;
+  --accent: #075784;
   --accent-fg: #fff;
-  --kick: #f3491c;
-  --kick-fg: #160b06;
-  --lcd: #e4efcc;
-  --lcd-ink: #263b17;
+  --kick: #ff6845;
+  --kick-fg: #101b34;
+  --lcd: #c2edff;
+  --lcd-ink: #103751;
   --shell: #fff;
-  --shell-shade: #b7bab1;
+  --shell-shade: #94a4b9;
   --warning: #784500;
   --warning-soft: #fff6df;
   --danger: #a71c18;
   --danger-soft: #fff0ed;
   --ring: var(--accent);
   --drop: var(--fg);
-  --term-bg: var(--bg);
+  --term-bg: var(--surface);
   --term-fg: var(--fg);
   --term-out: var(--muted);
   --term-dim: var(--faint);
   --term-accent: var(--accent);
+}
+
+.night {
+  --sky: #414984;
+  --ring: #ffcc69;
+}
+.night .masthead,
+.night .pitch p {
+  color: var(--surface);
+}
+@media (min-width: 961px) {
+  :root {
+    --text-lg: 1.25rem;
+    --text-sm: 0.9375rem;
+  }
 }
 
 @theme inline {
@@ -140,6 +154,13 @@
     text-wrap: balance;
   }
 
+  h1,
+  .text-display {
+    font-family: var(--font-pixel);
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+
   img[data-pixel],
   svg[data-pixel] {
     image-rendering: pixelated;
@@ -166,12 +187,11 @@
 
 /* ---- Building blocks ---- */
 
-/* Panels carry the same crisp outline and shadow as homepage commands. */
 @utility pocket-panel {
   background-color: var(--surface);
-  border: 2px solid var(--border-strong);
-  border-radius: 0.5rem;
-  box-shadow: 0 2px var(--drop);
+  border: 2px solid var(--fg);
+  border-radius: 0.25rem;
+  box-shadow: 3px 4px var(--drop);
 }
 
 @utility pocket-panel-hover {
@@ -181,7 +201,7 @@
     border-color 150ms ease;
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px var(--drop);
+    box-shadow: 3px 6px var(--drop);
     border-color: var(--accent);
   }
 }
@@ -199,9 +219,10 @@
   color: var(--accent);
   &::before {
     content: "";
-    width: 0.6em;
-    height: 0.6em;
+    width: 0.85em;
+    height: 0.85em;
     background: var(--kick);
+    clip-path: polygon(0 0, 100% 30%, 18% 65%, 18% 100%, 0 100%);
   }
 }
 

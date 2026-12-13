@@ -6,10 +6,11 @@ interface Props {
   /** Shell languages render as a terminal with a prompt; the rest as plain text. */
   lang?: "sh" | "powershell" | "toml" | "json" | "text";
   label?: string;
+  copy?: boolean;
   class?: string;
 }
 
-const { code, lang = "sh", label, class: className = "" } = Astro.props;
+const { code, lang = "sh", label, copy = true, class: className = "" } = Astro.props;
 const langLabel: Record<NonNullable<Props["lang"]>, string> = {
   sh: "shell",
   powershell: "powershell",
@@ -19,7 +20,7 @@ const langLabel: Record<NonNullable<Props["lang"]>, string> = {
 };
 // Only offer individual, interactive termination examples for copying.
 const isTermination = /\bkick(?:outchi)?\s+kill\b/.test(code);
-const canCopy = !isTermination || !/[\r\n<]|--yes\b/.test(code);
+const canCopy = copy && (!isTermination || !/[\r\n<]|--yes\b/.test(code));
 const isShell = lang === "sh" || lang === "powershell";
 
 // A line gets a prompt when it starts a command: not blank, not a comment,
@@ -52,7 +53,7 @@ const lines = code.split("\n").map((text, i, all) => ({
     </span>
     {canCopy && <CopyButton text={code} />}
   </figcaption>
-  <pre class="px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap"><code class:list={["font-mono", isShell ? "break-all text-fg" : "break-words text-fg [overflow-wrap:anywhere]"]}>{isShell ? lines.map((line, i) => (<span class:list={["line", line.prompt && "has-prompt"]}>{line.text}{i < lines.length - 1 && "\n"}</span>)) : code}</code></pre>
+  <pre class="px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap"><code class="font-mono text-fg [overflow-wrap:anywhere]">{isShell ? lines.map((line, i) => (<span class:list={["line", line.prompt && "has-prompt"]}>{line.text}{i < lines.length - 1 && "\n"}</span>)) : code}</code></pre>
 </figure>
 
 <style>

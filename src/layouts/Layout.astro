@@ -5,7 +5,7 @@ import Footer from "../components/Footer.astro";
 import { SITE } from "../data/links";
 
 interface Props {
-  landing?: boolean;
+  harbour?: "day" | "night";
   title?: string;
   description?: string;
   /** OG/Twitter image, served from /public. */
@@ -16,21 +16,22 @@ interface Props {
 }
 
 const {
-  landing = false,
+  harbour,
   title,
   description = SITE.description,
   image = "/og-image.png",
-  imageAlt = "Kickoutchi’s pixel pocket pet kicks a squatter off a port. Port busy? Kick it out.",
+  imageAlt = "Kickoutchi’s little captain sailing out of a pixel-art harbour.",
   noindex = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} • ${SITE.name}` : `${SITE.name} • ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? `https://${SITE.domain}`).href;
 const ogImage = new URL(image, Astro.site ?? `https://${SITE.domain}`).href;
+const themeColor = harbour === "night" ? "#414984" : harbour ? "#9bddfc" : "#fffbef";
 ---
 
 <!doctype html>
-<html lang="en" class:list={{ landing }}>
+<html lang="en" class:list={{ landing: harbour, night: harbour === "night" }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,7 +48,7 @@ const ogImage = new URL(image, Astro.site ?? `https://${SITE.domain}`).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content={themeColor} />
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
@@ -73,10 +74,10 @@ const ogImage = new URL(image, Astro.site ?? `https://${SITE.domain}`).href;
     >
       Skip to content
     </a>
-    <slot name="header"><Header /></slot>
+    <Header />
     <main id="main" class="flex-1">
       <slot />
     </main>
-    <slot name="footer"><Footer /></slot>
+    <Footer />
   </body>
 </html>

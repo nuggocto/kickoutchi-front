@@ -1,0 +1,382 @@
+---
+interface Props {
+  lost?: boolean;
+}
+const { lost = false } = Astro.props;
+---
+
+<section class:list={["harbour", { lost }]} aria-labelledby="title">
+  <div class="sky" aria-hidden="true">
+    {lost ? (
+      <>
+        <svg class="moon" viewBox="0 0 24 24" fill="#ffe89c">
+          <path d="M8 1h7v1h3v1h-7v2H9v2H7v7h2v3h3v2h7v-1h2v-2h1v3h-2v2h-3v1h-3v1H8v-1H5v-2H3v-3H1V8h1V6h2V4h2V2h2z"/>
+        </svg>
+        <svg class="stars" viewBox="0 0 300 110" fill="#fffdf1">
+          <path d="M14 20h1v1h-1zm18 12h1v1h-1zm5 33h1v1h-1zm19-58h1v1h-1zm36 69h1v1h-1zm-4-40h1v1h-1zm-8 55h1v1h-1zm31-72h1v1h-1zm88 12h1v1h-1zm8 53h1v1h-1zm21-70h1v1h-1zm-8 49h1v1h-1zm15 15h1v1h-1zm49-48h1v1h-1zm-8 24h1v1h-1z"/>
+          <path d="M62 44h1v2h2v1h-2v2h-1v-2h-2v-1h2zm125-34h1v2h2v1h-2v2h-1v-2h-2v-1h2zm58 44h1v2h2v1h-2v2h-1v-2h-2v-1h2z"/>
+        </svg>
+      </>
+    ) : (
+      <>
+        <img class="cloud left" src="/port/cumulus.png" alt="" />
+        <img class="cloud right" src="/port/cumulus.png" alt="" />
+        <img class="cloud high" src="/port/wisp.png" alt="" />
+        <img class="cloud low" src="/port/wisp.png" alt="" />
+        <svg width="0" height="0">
+          <defs>
+            <g id="gull">
+              <path fill="#fffef3" d="M1 1h6v1h3v2h2V3h2V2h4V1h3v2h-4v1h-3v1h-2v2H9V5H7V4H5V3H1z"/>
+              <path fill="#243458" d="M0 0h5v1H0zm5 1h3v1H5zm3 1h2v1H8zm2 1h2v2h-2zm2-1h2v1h-2zm2-1h3v1h-3zm3-1h4v1h-4z"/>
+            </g>
+          </defs>
+        </svg>
+        <svg class="bird a" viewBox="0 0 21 7"><use href="#gull" /></svg>
+        <svg class="bird b" viewBox="0 0 21 7"><use href="#gull" /></svg>
+        <svg class="bird c" viewBox="0 0 21 7"><use href="#gull" /></svg>
+        <svg class="bird d" viewBox="0 0 21 7"><use href="#gull" /></svg>
+        <svg class="bird e" viewBox="0 0 21 7"><use href="#gull" /></svg>
+      </>
+    )}
+  </div>
+
+  <div class="pitch">
+    <h1 id="title">
+      <img src={lost ? "/port/404.png" : "/port/Kickoutchi.png"} alt={lost ? "404" : "Kickoutchi"} width={lost ? 57 : 136} height="23" />
+    </h1>
+    {lost ? (
+      <>
+        <p>Nothing’s listening here.<br/>This page is lost at sea.</p>
+        <div class="actions">
+          <a href="/">Back to port</a>
+          <a href="/docs">Read the docs</a>
+        </div>
+      </>
+    ) : (
+      <>
+        <p>Find what’s using your local ports and kick&nbsp;out stale dev servers, right from your terminal.</p>
+        <div class="actions">
+          <a href="#quick-install">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 0h2v7h2V5h2v3h-2v2H9v2H7v-2H5V8H3V5h2v2h2zM1 11h2v3h10v-3h2v5H1z"/></svg>
+            Install Kickoutchi
+          </a>
+          <a href="#demo">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z"/></svg>
+            Try the demo
+          </a>
+        </div>
+      </>
+    )}
+  </div>
+
+  <div class="water">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset={lost ? "/port/night-cove.png" : "/port/cove.png"}/>
+      <img class="coast" src={lost ? "/port/night.png" : "/port/coast.png"} alt="" fetchpriority="high" />
+    </picture>
+    <svg class="glints" aria-hidden="true" viewBox="0 0 480 76" preserveAspectRatio="none" fill="#ffffec">
+      <path d="M73 40h8v1h-8zm90-17h11v1h-11zm158 20h8v1h-8zm73-17h6v1h-6zM40 61h14v1H40zm100-8h6v1h-6zm172 11h9v1h-9z"/>
+      <path d="M15 38h9v1h-9zm96-15h7v1h-7zm43 20h10v1h-10zm225 18h14v1h-14zm-30-30h10v1h-10zm86 13h8v1h-8zM182 65h6v1h-6z"/>
+    </svg>
+    <div class="vessel">
+      <img class="wake" src="/port/wake.png" alt="" />
+      <button class="skipper" type="button" disabled aria-label="Say hello to Captain Kickoutchi">
+        <img src="/port/boat.png" width="106" height="74" fetchpriority="high" alt="The Kickoutchi mascot in a little red boat" />
+      </button>
+      <span class="speech" role="status">{lost ? "?" : ""}</span>
+    </div>
+    {!lost && (
+      <div class="shoal" aria-hidden="true">
+        <svg viewBox="0 0 19 12">
+          <path fill="#152341" d="M0 2h3v1h2v1h1V3h2V2h1V0h5v2h2v1h2v2h1v4h-2v1h-3v2h-4v-2H8V9H6V8H5v1H3v1H0V8h1V4H0z"/>
+          <path fill="#ff744d" d="M2 4h1v1h4V4h2V3h6v1h2v2h1v2H7V7H3v1H2zM10 1h3v1h-3z"/>
+          <path fill="#ffdc68" d="M8 7h10v1H8zm2-3h2v1h-2z"/>
+          <path fill="#152341" d="M14 5h2v2h-2z"/>
+        </svg>
+        <svg class="splash" viewBox="0 0 19 12" fill="#fffdf1">
+          <path d="M0 5h2v2H0zm15-3h2v2h-2zM5 6h2v3h2v2h1V8h2V7h2v3h-2v2H6V9H5z"/>
+        </svg>
+      </div>
+    )}
+  </div>
+
+  <div class="controls" hidden>
+    <button class="music" type="button" aria-label="Harbour music" title="Harbour music" aria-pressed="false">
+      <svg viewBox="0 0 18 16" aria-hidden="true">
+        <path d="M0 5h4V4h1V3h1V2h1V1h2v14H7v-1H6v-1H5v-1H4v-1H0z"/>
+        <path class="off" d="M11 5h2v2h2V5h2v2h-2v2h2v2h-2V9h-2v2h-2V9h2V7h-2z"/>
+        <path class="on" d="M11 5h2v6h-2zm3-3h2v2h-2zm2 2h2v8h-2zm-2 8h2v2h-2z"/>
+      </svg>
+    </button>
+    <button class="motion" type="button" aria-label="Pause animation" title="Pause animation" aria-pressed="false">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path class="off" d="M3 2h4v12H3zm6 0h4v12H9z"/>
+        <path class="on" d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z"/>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  import { wireHarbour } from "./harbour";
+  document.querySelectorAll<HTMLElement>(".harbour").forEach(wireHarbour);
+</script>
+
+<style>
+  .harbour {
+    --sea: clamp(12rem, 27svh, 24vw);
+    --boat: clamp(14rem, 37svh, 31vw);
+    min-height: 100svh;
+    background: var(--sky);
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 1rem;
+    padding: max(7.5rem, 12svh) 1rem max(18rem, 40svh);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  img, svg { image-rendering: pixelated; shape-rendering: crispEdges; }
+  .sky, .water {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .cloud, .bird { position: absolute; }
+  .moon { position: absolute; width: clamp(2.5rem, 6vw, 6rem); right: 16%; top: 24%; }
+  .stars { position: absolute; width: 100%; top: 12%; }
+  .lost .glints, .lost .wake { opacity: .65; }
+  .cloud { animation: drift 38s steps(32) alternate infinite; }
+  .left { left: -5%; width: 22%; top: 20%; }
+  .right { right: -5%; width: 24%; top: 31%; scale: -1 1; animation-delay: -22s; }
+  .high { right: 9%; width: 11%; top: 15%; }
+  .low { left: 19%; width: 12%; bottom: 39%; animation-delay: -18s; }
+  .bird { width: clamp(1.5rem, 3.2vw, 4rem); }
+  .a { top: 37%; left: 16%; rotate: -9deg; }
+  .b { top: 41%; left: 20%; scale: .65; rotate: 8deg; }
+  .c { bottom: 45%; right: 24%; rotate: 9deg; }
+  .d { bottom: 49%; right: 19%; scale: .7; rotate: -12deg; }
+  .e { bottom: 42%; right: 18%; scale: .48; }
+  @keyframes drift { to { translate: 4vw; } }
+  .pitch {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: clamp(1.2rem, 3.2svh, 2rem);
+  }
+  h1 { width: min(57vw, 92svh, 56rem); }
+  .lost h1 { width: min(36vw, 39svh, 24rem); }
+  h1 img { width: 100%; }
+  p {
+    font-weight: 550;
+    letter-spacing: -.025em;
+    line-height: 1.48;
+    max-width: 24em;
+    text-wrap: balance;
+  }
+  .actions { display: flex; gap: 1.15rem; }
+  .actions a, .controls button {
+    --face: #fffcef;
+    --shade: #c1d9e3;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--fg);
+    color: var(--kick-fg);
+    isolation: isolate;
+    --cut: 6px;
+    --shape: polygon(0 var(--cut),var(--cut) var(--cut),var(--cut) 0,calc(100% - var(--cut)) 0,calc(100% - var(--cut)) var(--cut),100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,var(--cut) calc(100% - var(--cut)),0 calc(100% - var(--cut)));
+    clip-path: var(--shape);
+    cursor: pointer;
+    transition: translate 120ms steps(2);
+  }
+  .actions a {
+    gap: .75rem;
+    padding: .8rem 1.6rem 1.15rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: -.035em;
+  }
+  .actions a:first-child { --face: #ff744d; --shade: #dd422a; }
+  .actions a::before, .controls button::before {
+    content: "";
+    position: absolute;
+    inset: 3px 3px 6px;
+    background: var(--face);
+    z-index: -1;
+    --cut: 3px;
+    clip-path: var(--shape);
+    box-shadow: inset 0 -4px var(--shade), inset 0 3px #ffffff57;
+  }
+  .actions a:focus-visible, .controls button:focus-visible { --face: #ffe15a; --shade: #ffaa36; }
+  .actions a:hover, .controls button:hover { translate: 0 -3px; }
+  .actions a:active, .controls button:active { translate: 0 3px; }
+  .actions svg, .controls svg { fill: currentColor; width: 1.1em; }
+  .water { top: auto; height: var(--sea); }
+  .coast {
+    position: absolute;
+    width: 100%;
+    height: calc(100% * 200 / 76);
+    bottom: 0;
+  }
+  .glints, .wake { position: absolute; }
+  .glints { inset: 0; width: 100%; height: 100%; }
+  .glints path { animation: ripple 2.8s steps(4) infinite alternate; }
+  .glints path:last-child { animation-delay: -2.8s; }
+  @keyframes ripple { to { opacity: 0; translate: 6px; } }
+  .shoal {
+    display: none;
+    position: absolute;
+    bottom: 40%;
+    left: 12%;
+    width: 20%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .shoal svg { position: absolute; width: 22%; bottom: -1%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .water:has(.speech:not(:empty)) .shoal { display: block; }
+    .shoal svg:first-child { animation: leap 900ms steps(6) 180ms both; }
+    .splash { left: 73%; animation: splash 440ms steps(6) 940ms both; }
+  }
+  @keyframes leap {
+    0% { transform: translate(0, 130%) rotate(-65deg); }
+    25% { transform: translate(85%, -130%) rotate(-30deg); }
+    50% { transform: translate(170%, -210%); }
+    75% { transform: translate(255%, -130%) rotate(30deg); }
+    100% { transform: translate(340%, 130%) rotate(65deg); }
+  }
+  @keyframes splash {
+    from { transform: translateY(100%); }
+    45% { transform: scale(1.25); }
+    to { transform: translateY(100%) scale(1.6); opacity: 0; }
+  }
+  .vessel {
+    position: absolute;
+    width: var(--boat);
+    bottom: 29%;
+    left: 50%;
+    translate: -50%;
+  }
+  .wake { width: 125%; max-width: none; left: -12.5%; top: 76%; }
+  .skipper {
+    display: block;
+    width: 100%;
+    animation: bob 3.4s steps(4) infinite;
+  }
+  .skipper:enabled { pointer-events: auto; cursor: pointer; }
+  .skipper img { width: 100%; }
+  .skipper:enabled:hover img { translate: 0 -4px; }
+  @keyframes bob {
+    25% { translate: 0 -1.6%; }
+    75% { translate: 0 1.6%; }
+  }
+  .speech {
+    position: absolute;
+    left: 76%;
+    bottom: 86%;
+    background: var(--surface);
+    font: 700 var(--text-sm)/1.4 var(--font-mono);
+    border: 3px solid;
+    box-shadow: 0 3px var(--fg);
+    padding: .5rem .85rem;
+    white-space: nowrap;
+    animation: pop .25s steps(4);
+  }
+  .speech:empty { display: none; }
+  .speech::after {
+    content: "";
+    position: absolute;
+    bottom: -11px;
+    left: .65rem;
+    width: 12px;
+    height: 12px;
+    background: var(--surface);
+    border: solid var(--fg);
+    border-width: 0 0 3px 3px;
+    transform: skewY(-36deg);
+  }
+  @keyframes pop { from { transform: translateY(8px) scale(.8); } }
+  .controls {
+    position: absolute;
+    bottom: 1.75rem;
+    right: 3%;
+    display: flex;
+    gap: .5rem;
+  }
+  .controls button { width: 2.8rem; height: 2.9rem; padding-bottom: 4px; }
+  [hidden], [aria-pressed=false] .on, [aria-pressed=true] .off { display: none; }
+  .harbour.paused * { animation-play-state: paused; }
+  .paused .speech { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .motion { display: none !important; }
+    .harbour * { animation: none; }
+  }
+  @media (min-width: 801px) and (max-width: 1000px) {
+    .b, .c, .low { display: none; }
+    .a { top: 34%; left: 15%; }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .harbour {
+      --sea: min(28svh, 34vw);
+      --boat: min(39vw, 34svh);
+    }
+    .coast { height: calc(100% + min(48vw, 38svh)); }
+    .vessel { bottom: 25%; }
+    .low, .e { display: none; }
+    .a { left: 7%; top: 40%; }
+    .b { left: 14%; top: 43%; }
+    .c { right: 12%; }
+    .d { right: 6%; }
+  }
+  @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+    h1 { width: min(88vw, 38rem); }
+    .lost h1 { width: min(54vw, 18rem); }
+    .actions a { font-size: var(--text-sm); gap: .55rem; padding: 1rem 1.1rem 1.3rem; }
+    .actions { gap: .75rem; }
+    .controls { bottom: 1rem; }
+  }
+  @media (max-width: 640px) {
+    .harbour {
+      --sea: 24svh;
+      --boat: min(58vw, 30svh);
+      padding: 6rem 1rem max(16rem, 44svh);
+    }
+    .coast { height: calc(100% + min(52vw, 28svh)); }
+    .vessel { bottom: 34%; }
+    .shoal { left: 0; width: 23%; bottom: 34%; }
+    .speech { left: 52%; bottom: 104%; translate: -50%; }
+    .speech::after { left: 50%; }
+    .left { width: 35%; top: 11%; }
+    .moon { right: 5%; top: 15%; }
+    .stars { top: 50%; }
+    .right { width: 32%; top: 51%; }
+    .high, .low, .b, .e { display: none; }
+    .a { top: 55%; left: 22%; }
+    .c { right: 25%; bottom: 41%; }
+    .d { right: 13%; bottom: 43%; }
+    p { max-width: 19em; }
+    .controls { bottom: .75rem; gap: .25rem; }
+    .controls button { width: 2.5rem; height: 2.65rem; }
+  }
+  @media (max-width: 390px) {
+    .actions { gap: .5rem; }
+    .actions a { padding-inline: .75rem; }
+  }
+  @media (max-width: 350px) {
+    .actions svg { display: none; }
+  }
+  @media (max-height: 740px) and (max-width: 640px) {
+    .pitch { gap: 1rem; }
+    .a, .c, .d, .right { display: none; }
+    .coast { height: calc(100% + 23svh); }
+    .controls { bottom: .4rem; }
+  }
+  @media (max-height: 620px) and (max-width: 640px) {
+    .left { display: none; }
+    .harbour { padding-top: 5.25rem; }
+  }
+</style>

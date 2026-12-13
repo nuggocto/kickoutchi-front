@@ -59,7 +59,7 @@ const c = config[type];
   >
     <path d={c.icon}></path>
   </svg>
-  <div class="min-w-0 text-sm leading-relaxed">
+  <div class="min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere]">
     <p class="mb-1 font-semibold text-fg">{title ?? c.label}</p>
     <div class="text-muted [&_a]:text-accent [&_a:hover]:underline [&_code]:font-mono [&_code]:text-fg">
       <slot />

@@ -20,52 +20,35 @@ const pendingPackages = PACKAGE_STATUS.filter((pkg) => pkg.status !== "available
   description="Install Kickoutchi on Linux, macOS, or Windows with the release installer, direct archives, Cargo, Nix, Homebrew, Scoop, or AUR."
 >
   <section class="mx-auto max-w-5xl px-4 pt-14 pb-8">
-    <p class="eyebrow">Install</p>
-    <h1 class="mt-4 text-display font-bold tracking-tight">Install Kickoutchi.</h1>
+    <p class="eyebrow">v{SITE.version}</p>
+    <h1 class="mt-4 text-display font-bold tracking-tight">Install Kickoutchi</h1>
     <p class="mt-6 max-w-2xl text-lg text-muted">
-      Installer, archive, Cargo, Nix, or your platform's package manager.
-      Linux, macOS, and Windows get native listing, inspect, watch, why, and explicit tree cleanup;
-      process-group cleanup stays Unix-only.
+      Choose an installer for your system, use a <a href="#packages" class="underline underline-offset-4">package manager</a>{" "}
+      or <a href="#source" class="underline underline-offset-4">build from source</a>. Then open a new terminal and run <code>kick</code>.
     </p>
   </section>
 
-  <!-- Good to know -->
-  <section class="mx-auto max-w-5xl px-4 pb-4">
-    <div class="grid gap-4 sm:grid-cols-2">
-      <Callout type="tip" title="Two binary names">
-        <code>kickoutchi</code> is the canonical binary; <code>kick</code> is the short shortcut for
-        daily use. Both ship together and behave identically.
-      </Callout>
-      <Callout type="note" title="No command? You get the TUI">
-        Running either binary with no subcommand opens the terminal UI. <code>list</code>,{" "}
-        <code>inspect</code>, <code>kill</code>, <code>watch</code>, and <code>why</code> run headless
-        and never open it.
-      </Callout>
-      <Callout type="note" title="Requirements" class="sm:col-span-2">
-        Prebuilt Linux binaries need glibc 2.31+ (Debian 11, Ubuntu 20.04, or later). Building from
-        source needs Rust 1.95.0+. Linux termination uses pidfd on kernel 5.3+; listing ports works
-        on older kernels too.
-      </Callout>
-    </div>
-  </section>
-
   <!-- Recommended -->
-  <section class="mx-auto max-w-5xl px-4 py-8">
-    <h2 class="section-title mb-2">Recommended</h2>
-    <p class="mb-6 text-muted">Official installers, the updater, and direct release archives.</p>
+  <section class="mx-auto max-w-5xl px-4 pb-8">
+    <h2 class="section-title mb-6">Official releases</h2>
     <div class="grid gap-5 lg:grid-cols-2">
       {recommended.map((method) => <InstallMethodCard method={method} />)}
     </div>
     <p class="mt-6 text-sm break-words text-muted">
       <code>/install.sh</code> is an exact copy of the v{SITE.version}{" "}
-      <a href={INSTALLER.releaseAsset} class="ink-link">release installer</a>, SHA-256{" "}
+      <a href={INSTALLER.releaseAsset} class="underline">release installer</a>, SHA-256{" "}
       <code>{INSTALLER.sha256}</code>. The Windows command fetches the installer from the latest
       GitHub Release.
     </p>
+    <Callout type="note" title="Requirements" class="mt-6">
+      Prebuilt Linux binaries need glibc 2.31+ (Debian 11, Ubuntu 20.04, or later). Building from
+      source needs Rust 1.95.0+. Linux termination uses pidfd on kernel 5.3+; listing ports works
+      on older kernels too.
+    </Callout>
   </section>
 
   <!-- From source -->
-  <section class="mx-auto max-w-5xl px-4 py-8">
+  <section id="source" class="mx-auto max-w-5xl px-4 py-8">
     <h2 class="section-title mb-2">From source</h2>
     <p class="mb-6 text-muted">Build from the Git repository with Cargo, or run the Nix flake directly.</p>
     <div class="grid gap-5 lg:grid-cols-2">
@@ -74,7 +57,7 @@ const pendingPackages = PACKAGE_STATUS.filter((pkg) => pkg.status !== "available
   </section>
 
   <!-- Packages -->
-  <section class="mx-auto max-w-5xl px-4 py-8">
+  <section id="packages" class="mx-auto max-w-5xl px-4 py-8">
     <h2 class="section-title mb-2">Package managers</h2>
     <p class="mb-6 text-muted">
       Homebrew (Linux/macOS), Scoop (Windows), and the AUR (Arch) are all live and carry the current
@@ -136,9 +119,10 @@ const pendingPackages = PACKAGE_STATUS.filter((pkg) => pkg.status !== "available
 
   <section class="mx-auto max-w-5xl px-4 py-10">
     <div class="flex flex-col items-center gap-4 text-center">
-      <h2 class="font-pixel text-display text-kick">Installed?</h2>
+      <h2 class="font-pixel text-display text-fg">Installed?</h2>
       <p class="max-w-xl text-lg text-muted">
-        Start here. Follow the TUI walkthrough, or open the command reference for a headless workflow.
+        Run <code>kick</code> or <code>kickoutchi</code> to open the interactive port list.
+        For a plain table, run <code>kick list</code>.
       </p>
       <div class="flex flex-wrap justify-center gap-3">
         <ButtonLink href="/docs">Read the docs</ButtonLink>

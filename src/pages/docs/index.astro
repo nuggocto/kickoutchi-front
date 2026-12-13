@@ -31,8 +31,8 @@ const remainingGroups = groups
         <p class="eyebrow">Documentation</p>
         <h1 class="mt-4 text-display font-bold tracking-tight">Read the manual.</h1>
         <p class="mt-6 max-w-2xl text-lg text-muted">
-          Start with an interface, a read-only diagnostic, or a termination guide. The reference
-          pages cover exact syntax, config, output contracts, and failure cases.
+          Run <code>kick</code> to browse your ports, or use <code>kick why 3000</code> to check
+          one port without stopping anything.
         </p>
       </header>
 
@@ -46,7 +46,7 @@ const remainingGroups = groups
 
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <a href="/docs/tui" class="pocket-panel pocket-panel-hover group p-6">
-          <p class="font-pixel text-sm uppercase tracking-wider text-accent">The swamp tour</p>
+          <p class="font-pixel text-sm uppercase tracking-wider text-accent">Interactive</p>
           <h2 class="mt-2 text-lg font-bold text-fg group-hover:text-accent">TUI walkthrough</h2>
           <p class="mt-2 text-sm text-muted">
             Browse and filter the live port table, open process details, and confirm one-process or
@@ -54,7 +54,7 @@ const remainingGroups = groups
           </p>
         </a>
         <a href="/docs/cli" class="pocket-panel pocket-panel-hover group p-6">
-          <p class="font-pixel text-sm uppercase tracking-wider text-accent">The swamp shortcut</p>
+          <p class="font-pixel text-sm uppercase tracking-wider text-accent">Scripting</p>
           <h2 class="mt-2 text-lg font-bold text-fg group-hover:text-accent">CLI walkthrough</h2>
           <p class="mt-2 text-sm text-muted">
             Run headless commands for tables, stable JSON, exact filters, process inspection, and
@@ -70,7 +70,7 @@ const remainingGroups = groups
           </p>
         </a>
         <a href="/docs/scoped-kills" class="pocket-panel pocket-panel-hover group p-6">
-          <p class="font-pixel text-sm uppercase tracking-wider text-accent">The big green boot</p>
+          <p class="font-pixel text-sm uppercase tracking-wider text-accent">Process trees</p>
           <h2 class="mt-2 text-lg font-bold text-fg group-hover:text-accent">Scoped kills</h2>
           <p class="mt-2 text-sm text-muted">
             Inspect first, then use tree kill for dev stacks that leave workers behind. Linux/macOS

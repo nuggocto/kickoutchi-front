@@ -1,461 +1,197 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import CopyButton from "../components/CopyButton.astro";
-import Meadow from "../components/landing/Meadow.astro";
+import Harbour from "../components/landing/Harbour.astro";
 import TerminalDemo from "../components/landing/TerminalDemo.astro";
 import PocketDemo from "../components/landing/PocketDemo.astro";
-import Squatter from "../components/landing/Squatter.astro";
+import CommandBlock from "../components/CommandBlock.astro";
 import { INSTALL_METHODS } from "../data/install-methods";
-import { LINKS, SITE } from "../data/links";
-import SignOff from "../components/landing/SignOff.astro";
+import { SITE } from "../data/links";
 import { COMMANDS } from "../data/command-examples";
-import { MAIN_NAV, FOOTER_NAV } from "../data/nav";
 
 const installers = [
   { id: "installer-unix", label: "macOS / Linux" },
   { id: "installer-windows", label: "Windows" },
   { id: "homebrew", label: "Homebrew" },
 ].map(({ id, label }) => ({
-  id, label, code: INSTALL_METHODS.find((m) => m.id === id)!.commands[0].code
+  id, label, command: INSTALL_METHODS.find(method => method.id === id)!.commands[0],
 }));
-
 ---
 
-<Layout landing>
-  <header class="wrap masthead" slot="header">
-    <a class="brand" href="/" aria-label="Kickoutchi home"><Squatter /> Kickoutchi</a>
-    <nav aria-label="Primary">
-      {MAIN_NAV.map(item => (
-        <a href={item.href} aria-label={item.label} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined}>
-          {item.external && (
-        <svg class="size-5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
-        </svg>
-          )}
-          <span>{item.label}</span>
-          {item.external && <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>}
-        </a>
-      ))}
-    </nav>
-  </header>
+<Layout harbour="day">
+  <Harbour />
 
-  <section class="hero wrap">
-    <div class="pitch">
-      <h1>Port busy?<br/><em>Kick it out.</em></h1>
-      <p>Kickoutchi finds what’s using your local ports and safely stops stale dev servers, right from your terminal.</p>
-      <div class="hero-links">
-        <a href="#demo" class="link"><span aria-hidden="true">▶</span> Try the demo</a>
-        <a href="#quick-install" class="link mobile-install">Install ↓</a>
-      </div>
-    </div>
-
-    <PocketDemo />
-
-    <fieldset id="quick-install" class="installer">
-      <legend class="sr-only">Install Kickoutchi</legend>
-      {installers.map((item, index) => (
-        <>
-          <input type="radio" name="platform" id={item.id} class="sr-only" checked={index === 0}/>
-          <label for={item.id}>{item.label}</label>
-          <div class="command">
-            <code>{item.code.split("://").map((part, i) => <>{i > 0 && <>://<wbr/></>}{part}</>)}</code>
-            <CopyButton text={item.code}/>
-          </div>
-        </>
-      ))}
-      <a class="link" href="/install">All install methods <span aria-hidden="true">→</span></a>
-    </fieldset>
-  </section>
-  <Meadow />
-
-  <section class="wrap walkthrough" id="see-it">
-    <div>
-      <h2>Run <em>kick.</em></h2>
-      <p>Type <code>kick</code> in a terminal to browse open ports. Try it here with sample data. Find the server on port 3000, check its details, then press <kbd>x</kbd> to review the request.</p>
-      <ul class="shortcuts" aria-label="Terminal keyboard shortcuts">
-        <li><kbd>/</kbd> Search</li>
-        <li><kbd>↵</kbd> Details</li>
-        <li><kbd>x</kbd> Terminate</li>
-      </ul>
-      <a href="/docs/tui" class="link">TUI walkthrough <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="demo-wrap">
-      <TerminalDemo />
-      <div class="screenshots">Screenshots
-        <a href="/previews/kickoutchi-tui.webp" target="_blank" rel="noopener noreferrer">Open ports ↗</a>
-        <a href="/previews/kickoutchi-confirm.webp" target="_blank" rel="noopener noreferrer">Confirmation ↗</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap cli">
-    <h2>Try the <em>CLI.</em></h2>
-    <fieldset>
-      <legend class="sr-only">Command examples</legend>
-      {COMMANDS.map((c, i) => (
-        <>
-          <input type="radio" name="verb" class="sr-only" id={`verb-${c.id}`} checked={i === 0} />
-          <label for={`verb-${c.id}`}><span class="prefix">kick </span>{c.id}</label>
-          <div class="example">
-            <div>
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
-              <a class="link" href={c.href}>{c.link} <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="transcript">
-              <div class="command">
-                <code>{c.lines[0].text}</code>
-                {c.id !== "kill" && <CopyButton text={c.lines[0].text} />}
-              </div>
-              <pre class:list={{ tableOutput: c.id === "list" }} tabindex={c.id === "list" ? 0 : undefined}><code>{c.lines.slice(1).map((line) => (
-                <span class={line.kind}>{line.text}</span>
-              ))}</code></pre>
-            </div>
-          </div>
-        </>
-      ))}
-    </fieldset>
-  </section>
-
-  <section class="wrap safety">
-    <h2>Kick <em>safely.</em></h2>
-    <div>
-      <p>By default, you stop a single process. You can also choose its whole tree. Either way, Kickoutchi checks the target again after you confirm. If the port changed hands, it cancels the kill.</p>
-      <a class="link" href="/docs/safety">How safety checks work <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
-
-  <SignOff />
-  <footer class="wrap" slot="footer">
-    <div>
-      <a href="#" class="brand"><Squatter/>Kickoutchi</a>
-      <a href={LINKS.releases}>v{SITE.version}</a>
-      <a href={LINKS.license}>MIT License</a>
-    </div>
-    {FOOTER_NAV.map(group => (
+  <section class="band" id="quick-install">
+    <div class="wrap setup">
       <div>
-        <h3>{group.title}</h3>
-        {group.items.map(item => <a href={item.href}>{item.label}</a>)}
+        <h2>Get Kickoutchi</h2>
+        <p>Run the install command, open a fresh terminal and type <code>kick</code> to see your local ports.</p>
+        <fieldset>
+          <legend class="sr-only">Install Kickoutchi</legend>
+          {installers.map(({id, label, command}, index) => (
+            <>
+              <input type="radio" name="platform" id={id} class="sr-only" checked={index === 0}/>
+              <label for={id}>{label}</label>
+              <div class="choice">
+                <CommandBlock {...command} label={`Kickoutchi v${SITE.version}`} />
+              </div>
+            </>
+          ))}
+        </fieldset>
+        <a class="link" href="/install">All install methods <span aria-hidden="true">→</span></a>
       </div>
-    ))}
-  </footer>
+      <PocketDemo />
+    </div>
+  </section>
+
+  <section class="band tour" id="see-it">
+    <div class="wrap">
+      <div>
+        <h2>Port busy?</h2>
+        <p>Yesterday’s dev server is still on port 3000. Select it, press <kbd>Enter</kbd> to inspect it, then <kbd>x</kbd> to ask it to leave.</p>
+        <p>This demo uses sample processes. In your terminal, Kickoutchi <a href="/docs/safety" class="underline underline-offset-4">checks the owner again</a> after you confirm. If the port changed hands, it cancels.</p>
+        <a href="/docs/tui" class="link">TUI walkthrough <span aria-hidden="true">→</span></a>
+      </div>
+      <div>
+        <TerminalDemo />
+        <div class="screenshots">Screenshots
+          <a href="/previews/kickoutchi-tui.webp" target="_blank" rel="noopener noreferrer">Open ports ↗</a>
+          <a href="/previews/kickoutchi-confirm.webp" target="_blank" rel="noopener noreferrer">Confirmation ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band cli">
+    <div class="wrap">
+      <h2>At the command line</h2>
+      <fieldset>
+        <legend class="sr-only">Command examples</legend>
+        {COMMANDS.map((c, i) => (
+          <>
+            <input type="radio" name="verb" class="sr-only" id={`verb-${c.id}`} checked={i === 0} />
+            <label for={`verb-${c.id}`}><span class="prefix">kick </span>{c.id}</label>
+            <div class="choice example">
+              <div>
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+                <a class="link" href={c.href}>{c.link} <span aria-hidden="true">→</span></a>
+              </div>
+              <div class="transcript">
+                <CommandBlock code={c.lines[0].text} label="Example" copy={c.id !== "kill"} />
+                <pre class:list={{ tableOutput: c.id === "list" }} tabindex={c.id === "list" ? 0 : undefined}><code>{c.lines.slice(1).map((line) => (
+                  <span class={line.kind}>{line.text}</span>
+                ))}</code></pre>
+              </div>
+            </div>
+          </>
+        ))}
+      </fieldset>
+    </div>
+  </section>
 </Layout>
 
 <style>
-  :global(html.landing) {
-    --text-lg: 1.25rem;
-    --text-display: clamp(3rem, 8.05vw, 7rem);
-  }
+  .band { border-top: 2px solid; }
   .wrap {
-    width: min(85%, 71rem);
+    width: min(88%, 69rem);
     margin-inline: auto;
+    padding-block: clamp(4rem, 8vw, 8rem);
   }
-  .masthead, nav, nav a, .brand {
-    display: flex;
-    align-items: center;
-  }
-  .masthead {
-    justify-content: space-between;
-    padding-block: 2rem;
-  }
-  .brand {
-    gap: .6rem;
-    font: 700 var(--text-lg)/1 var(--font-pixel);
-    letter-spacing: -.025em;
-  }
-  .brand:hover :global(svg) { rotate: -10deg; }
-  .brand :global(svg) {
-    transition: rotate 150ms ease;
-    width: 2rem;
-  }
-  nav, fieldset, .link, footer {
-    font: 500 var(--text-sm)/1.5 var(--font-mono);
-  }
-  nav {
-    gap: 2.4rem;
-  }
-  nav a {
-    min-height: 2.5rem;
-    gap: .5rem;
-  }
-  nav a:last-child {
-    margin-left: .5rem;
-  }
-  a:hover, label:hover {
-    color: var(--accent);
-  }
-  .hero {
+  .wrap > *, .example > * { min-width: 0; }
+  .tour { background: #d7f3ff; }
+  .tour .wrap, .example, .setup {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    column-gap: 4%;
-    align-content: center;
-    padding-block: clamp(1.5rem, 25svh - 10rem, 6rem) clamp(1.5rem, 20svh - 8rem, 5rem);
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
   }
-  .hero :global(.stage) {
-    grid-area: 1 / 2 / 3;
-    align-self: center;
+  .setup { grid-template-columns: 3fr 2fr; }
+  .setup :global(.stage) { width: min(100%, 24rem); justify-self: center; }
+  h2 {
+    font: 700 var(--text-display)/1 var(--font-pixel);
+    letter-spacing: -.05em;
   }
-  .pitch {
-    align-self: end;
-  }
-  h1, h2 {
-    font-size: var(--text-display);
-    line-height: .96;
-    letter-spacing: -.072em;
-    word-spacing: .025em;
-    font-weight: 700;
-    margin-left: -.05em;
-  }
-  em {
-    font-family: var(--font-pixel);
-    font-style: normal;
-    letter-spacing: -.048em;
-    color: var(--kick);
-  }
+  h3 { font-weight: 700; }
   p {
-    margin-top: 1.35rem;
-    font: 450 var(--text-lg)/1.5 var(--font-sans);
-    letter-spacing: -.025em;
-    color: #41433e;
+    max-width: 28em;
+    margin-top: 1.2rem;
+    letter-spacing: -.02em;
     text-wrap: pretty;
   }
-  .pitch p {
-    max-width: 26em;
-  }
-  .installer {
-    margin-top: 1.65rem;
-    max-width: 32.5rem;
-    align-self: start;
-  }
-  fieldset {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.8rem;
-    min-width: 0;
-  }
-  label {
-    padding-block: .6rem;
-    color: var(--muted);
-    cursor: pointer;
-  }
-  input:focus-visible + label {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
-  }
-  input:checked + label {
-    color: var(--fg);
-    font-weight: 700;
-    text-decoration: underline var(--kick) 2px;
-    text-underline-offset: .44rem;
-  }
-  input:not(:checked) + label + * {
-    display: none;
-  }
-  input + label + * {
-    order: 1;
-    width: 100%;
-    margin-top: .6rem;
-  }
-  .command {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding-left: 1rem;
-    border: 1.5px solid var(--fg);
-    border-radius: .6rem;
-    box-shadow: 0 2px 0 var(--fg);
-    min-height: 3.6rem;
-  }
-  .command::before {
-    content: "$";
-    color: var(--accent);
-    font-weight: bold;
-  }
-  .command code {
-    padding-block: .8rem;
-    overflow-wrap: anywhere;
-    letter-spacing: -.02em;
-    text-wrap: balance;
-  }
-  .command :global(.copy-button) {
-    flex: none;
-    margin-left: auto;
-    border: 0;
-    background: transparent;
-    justify-content: center;
-    width: 3.2rem;
-    height: 3.2rem;
-    color: var(--fg);
-    cursor: pointer;
-  }
-  .command :global(.copy-button:hover) {
-    color: var(--accent);
-  }
-  .command :global(.copy-button svg) {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
-  .command :global(.copy-button:not([data-wired])) {
-    display: none;
-  }
-  .command :global(.copy-button[data-feedback]) {
-    position: relative;
-  }
-  .command :global(.copy-button[data-feedback] .copy-label) {
-    bottom: 100%;
-    right: 0;
-    width: max-content;
-    padding: .25rem .6rem;
+  p code, kbd {
+    font: 600 var(--text-sm)/1.3 var(--font-mono);
+    padding: .1rem .35rem;
     border: 1px solid;
-    border-radius: .3rem;
-    background: white;
-    clip-path: none;
-    color: var(--fg);
+    border-radius: .2rem;
+    background: var(--surface);
+    box-shadow: 0 2px var(--fg);
   }
-  .command :global(.copy-label) {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    overflow: hidden;
-  }
+  fieldset, .screenshots, .link { font: 600 var(--text-sm)/1.5 var(--font-mono); }
   .link {
     display: inline-flex;
+    gap: .6rem;
     align-items: center;
-    gap: .65rem;
-    margin-top: 1.3rem;
-    order: 2;
+    margin-top: 1.5rem;
+    min-height: 2.75rem;
+    color: var(--accent);
   }
-  .link span {
-    transition: translate .15s;
-  }
-  .link:hover span {
-    translate: 4px;
-  }
-  .walkthrough, .example, .safety {
-    display: grid;
-    grid-template-columns: 36% 58%;
-    gap: 6%;
-    align-items: center;
-  }
-  .walkthrough, .cli, .safety {
-    padding-block: clamp(4rem, 8vw, 8rem);
-    border-bottom: 1px dashed #bbb;
-  }
-  .shortcuts {
+  a:hover { text-decoration: underline; text-underline-offset: .3rem; }
+  fieldset {
+    margin-top: 1.5rem;
     display: flex;
-    gap: 1rem;
-    margin-top: 1.4rem;
     flex-wrap: wrap;
-    font: 500 var(--text-sm)/1.4 var(--font-mono);
+    column-gap: 1.65rem;
+    min-width: 0;
   }
-  kbd {
-    display: inline-block;
-    border: 1px solid;
+  label { cursor: pointer; color: var(--muted); padding-block: .75rem; }
+  label:hover, input:checked + label { color: var(--fg); }
+  input:checked + label {
+    font-weight: 800;
+    text-decoration: underline var(--kick) 3px;
+    text-underline-offset: .45rem;
+  }
+  input:focus-visible + label { outline: 2px solid var(--ring); }
+  input:not(:checked) + label + .choice { display: none; }
+  .choice { order: 1; width: 100%; margin-top: 1rem; }
+  .choice :global(.command-block) {
+    border-color: var(--fg);
+    box-shadow: 3px 4px var(--fg);
     border-radius: .25rem;
-    box-shadow: 0 2px var(--fg);
-    width: 1.6rem;
-    line-height: 1.5rem;
-    text-align: center;
   }
-  .hero-links, .screenshots {
-    display: flex;
-    gap: 1.2rem;
-    flex-wrap: wrap;
-  }
-  .hero-links a:first-child { color: var(--accent); font-weight: 700; }
-  .hero-links a:hover, .screenshots a:hover { text-decoration: underline; }
-  .mobile-install { display: none; }
-  .demo-wrap { min-width: 0; }
+  .choice :global(figcaption) { background: var(--surface-2); border-color: var(--fg); }
   .screenshots {
-    margin-top: 1rem;
-    font: 500 var(--text-sm)/1.5 var(--font-mono);
+    display: flex;
+    gap: .75rem 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
     color: var(--muted);
-    gap: .5rem 1rem;
   }
   .screenshots a { color: var(--fg); }
-  .cli fieldset { margin-top: 2.5rem; }
   .example {
     align-items: start;
-    border-top: 1px solid;
     padding-top: 2rem;
-    min-height: 12rem;
+    border-top: 2px dashed var(--border-strong);
+    font: 400 var(--text-lg)/1.55 var(--font-sans);
   }
-  h3 {
-    font: 700 var(--text-lg)/1.4 var(--font-sans);
-  }
-  h3 + p { margin-top: .5rem; }
-  .transcript { min-width: 0; }
   .transcript pre {
+    font: 500 var(--text-sm)/1.7 var(--font-mono);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     overflow-x: auto;
-    margin-top: 1.4rem;
-    line-height: 1.7;
+    margin-top: 1.5rem;
   }
   .transcript span { display: block; }
-
   .transcript .tableOutput { white-space: pre; }
-  .ok { color: #40601e; }
+  .ok { color: #156044; }
   .dim { color: var(--muted); }
-  .safety { grid-template-columns: 55% 39%; border: 0; padding-bottom: clamp(4rem, 6vw, 6rem); }
-  footer {
-    display: grid;
-    grid-template-columns: 2fr repeat(3, 1fr);
-    gap: 2rem;
-    padding-block: 4rem;
-    border-top: 1px dashed #bbb;
+  @media (max-width: 880px) {
+    .wrap { width: min(91%, 37rem); }
+    .tour .wrap, .example, .setup { grid-template-columns: 100%; }
+    .setup :global(.stage) { width: min(78%, 18rem); }
+    .prefix { display: none; }
   }
-  footer div {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    gap: .7rem;
-  }
-  footer a:not(.brand) { color: var(--muted); }
-  footer a:hover { color: var(--accent); }
-  @media (max-width: 1150px) {
-    .wrap { width: 90%; }
-    .command { gap: .5rem; padding-left: .7rem; }
-    .command code { letter-spacing: -.04em; }
-    :global(html.landing) { --text-lg: 1.125rem; }
-  }
-  @media (max-width: 960px) {
-    .hero { grid-template-columns: 53% 43%; }
-    .walkthrough, .example, .safety { grid-template-columns: 1fr; gap: 1.5rem; }
-    footer { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 800px) {
-    :global(html.landing) { --text-display: clamp(3rem, 16.8vw, 6rem); }
-    .wrap { max-width: 34rem; }
-    .hero { grid-template-columns: 100%; padding-block: 1.3rem .75rem; }
-    .hero :global(.stage) { grid-area: auto; width: min(90%, 22rem); justify-self: center; margin-block: 1rem; }
-    .pitch { text-align: center; }
-    .hero-links { justify-content: center; }
-    .mobile-install { display: inline-flex; }
-    .pitch p { margin: 1rem auto 0; }
-    .masthead { padding-block: 1.2rem; }
-    nav { gap: 1rem; }
-    nav a:last-child { margin: 0; }
-    nav a:last-child span, nav a:last-child svg:last-child { display: none; }
-    .installer { margin-inline: auto; width: 100%; }
-    fieldset { column-gap: 1rem; }
-    .example { grid-template-columns: 100%; }
-    .cli label { letter-spacing: -.03em; }
-  }
-  @media (max-width: 510px) {
-    nav a:first-child { display: none; }
-    .brand { gap: .3rem; }
-    .brand :global(svg) { width: 1.5rem; }
-    nav, fieldset { column-gap: .8rem; }
-    .installer { justify-content: space-between; }
-    .installer label { letter-spacing: -.05em; }
-    .command { gap: .25rem; }
-    .command :global(.copy-button) { width: 2.8rem; }
-    .installer .command::before { display: none; }
-
-    .transcript pre { letter-spacing: -.05em; }
-    .cli .prefix { display: none; }
-    .cli fieldset { justify-content: space-between; }
-    footer { row-gap: 2.4rem; column-gap: 1rem; }
+  @media (max-width: 480px) {
+    fieldset { justify-content: space-between; gap: .3rem; letter-spacing: -.045em; }
+    .screenshots { gap: .5rem; }
   }
 </style>

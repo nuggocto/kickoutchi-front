@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>Captain Kickoutchi</title>
+  <path fill="#101b34" d="M11 0h10v1h4v2h2v4h-1v1h2v8h2v3h2v8h-4v2h2v3h-8v-4H10v4H2v-3h2v-2H0v-8h2v-3h2V8h2V7H5V3h2V1h4z"/>
+  <path fill="#243458" d="M5 9h2v5H5zm20 0h2v5h-2zm-20 7h6v1H7v2H5v5H2v-5h1v-2h2zm5-5h12v1H10z"/>
+  <path fill="#fffdf1" d="M11 1h10v1h3v2h2v2h-2v2H8V6H6V4h2V2h3z"/>
+  <path fill="#b2cedf" d="M24 4h2v2h-2V4zm-2 2h2v2h-4V7h2zM8 7h3v1H8z"/>
+  <path fill="#ffbf51" d="M9 9h14v1H9z"/>
+  <path fill="#101b34" d="M14 3h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1V9h-1V5h1V4h1z"/>
+  <path fill="#ffbf51" d="M15 4h2v1h1v1h-1v3h-2V6h-1V5h1zm-1 3h1v1h-1zm3 0h1v1h-1z"/>
+  <path fill="#344d77" d="M10 12h12v1H10zM3 19h2v2H3zM5 17h2v2H5z"/>
+  <path fill="#fffdf1" d="M8 16h6v8H8zm10 0h6v8h-6z"/>
+  <path fill="#101b34" d="M10 18h3v5h-3zm10 0h3v5h-3z"/>
+  <path fill="#ff8270" d="M3 23h4v2H3zm22 0h4v2h-4z"/>
+</svg>

@@ -138,6 +138,7 @@ const processes = [
         (selected ?? reset).focus();
       } else if (!panel.hidden) {
         if (key === "Escape" || key === "n") back.click();
+        else if (key === "x" && confirm.hidden) terminate.click();
         else if (key === "y" && !confirm.hidden) confirm.click();
         else return;
       } else if (key === "/") search.focus();
@@ -160,11 +161,12 @@ const processes = [
 </script>
 
 <style>
-  #demo { scroll-margin-top: 4rem; }
+  #demo { scroll-margin-top: max(2rem, 50svh - 13rem); }
   .terminal-demo {
     border: 2px solid var(--fg);
-    border-radius: .65rem;
-    box-shadow: 0 2px var(--fg);
+    border-radius: .25rem;
+    box-shadow: 4px 5px var(--fg);
+    background: var(--bg);
     font: 500 var(--text-sm)/1.5 var(--font-mono);
     overflow: hidden;
   }
@@ -183,8 +185,8 @@ const processes = [
   .keys { justify-content: space-between; }
   .keys kbd, label kbd { border: 1px solid; border-radius: .25rem; padding: 0 .35rem; }
   .screen {
-    background: #101210;
-    color: #f5f6f2;
+    background: var(--fg);
+    color: var(--surface);
     padding: .7rem;
     min-height: 18rem;
     display: flex;
@@ -204,15 +206,14 @@ const processes = [
   }
   .columns span:last-child { text-align: right; }
   .columns:not(button) { border-bottom: 1px solid #444841; padding-block: .4rem; }
-  .row:hover { background: #2a2e29; }
-  .row[aria-pressed="true"] { background: #67dbe7; color: #101210; }
+  .row:hover { background: #344d77; }
+  .row[aria-pressed="true"] { background: var(--sky); color: var(--fg); }
   .row[aria-pressed="true"] span:first-child::before { content: "› "; }
   .screen p { margin-top: auto; color: #d3ec9f; padding: .7rem .55rem 0; }
   [data-panel] { padding: .8rem .55rem; }
   [data-panel] strong { color: #67dbe7; }
   pre { margin-top: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 2; }
   @media (max-width: 420px) {
-    .terminal-demo { font-size: .8125rem; }
     header, .keys { padding-inline: .55rem; gap: .3rem; }
     .screen { padding: .5rem; }
   }
