@@ -13,7 +13,7 @@ and checks the target again before signalling it. This page lists those checks a
 
 ## Confirmations
 
-Nothing is terminated without a confirmation, and what you type grows with the risk:
+By default, Kickoutchi asks for confirmation. What you type depends on the target and action.
 
 - Normal kill: type `y`.
 - Force kill: type `force`, unless you set `confirm_force_kill = false`.
@@ -72,7 +72,9 @@ Everything shown to a person is sanitized first. Names, paths, and status text f
 control bytes, ANSI escapes, bidi controls, and zero-width characters before they reach your
 terminal.
 
-## The target can't wander off
+<span id="the-target-cant-wander-off"></span>
+
+## How Kickoutchi rechecks the target
 
 This is the important one. After you confirm, Kickoutchi checks the target again right before it
 signals:
@@ -82,8 +84,8 @@ signals:
 - If the owner became unreadable, it stops with "ownership unavailable" (exit `4`).
 - If the target became protected in the meantime, it stops (exit `6`).
 
-A normal kill only ever signals the PID you confirmed. A tree or group kill only signals the scope
-you confirmed, after a fresh scan and verification.
+A normal kill targets the confirmed process. A tree or group kill checks the scope again after
+a fresh scan. See [platform details](#platform-details) for the limits of these checks.
 
 ## Tree and group kills on Linux and macOS
 
@@ -93,10 +95,10 @@ Tree and group kills are ogre-sized: they reach past one PID, so they go through
 - Kickoutchi counts members before signalling anything, so a refusal over the limit has no side
   effects.
 - It freezes the root first, then sweeps the members until the set stops changing.
-- It checks each member's identity once it's stopped, when its PID can't be recycled, and keeps that
-  identity for rollback, so a recycled PID gets resumed, never signalled.
-- It thaws everything on any refusal, permission problem, identity change, protected descendant, or
-  incomplete metadata. A cleanup error names only the processes whose `SIGCONT` was refused.
+- It checks each stopped member's identity and keeps it for cleanup. If the identity changes,
+  Kickoutchi refuses termination.
+- On refusal, it tries to resume each process it stopped. A cleanup warning lists any processes
+  that may still be stopped.
 - A group kill queues every `SIGTERM` before any `SIGCONT`, so a parent-like member can't wake up
   early and start survivors.
 
@@ -129,12 +131,15 @@ ownership checks, even if one owner is visible.
 | Platform | How termination stays honest                                                                                                                          |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Linux    | Delivers through `pidfd` (kernel 5.3+). Tree and group kills open pidfds before `SIGSTOP`, then reuse them to thaw and for the final signals.         |
-| macOS    | No pidfd, so tree and group kills stop, then verify: once a process is stopped, its verified PID can't be recycled before the signal lands.           |
+| macOS    | Checks process identity again after stopping the numeric PID. A small race remains between the final check and each signal.                           |
 | Windows  | Process handles for exact single-PID termination, and Job Objects for CLI tree kills. `inspect` works; `--group` and the TUI's `t` / `T` don't exist. |
+
+On macOS, if a PID changes hands again before cleanup, Kickoutchi can refuse to resume it.
+Check any processes named in a cleanup warning. They may still be stopped.
 
 ## After the kick
 
-After a termination, Kickoutchi collects ports once more and reports whether the confirmed ports
-disappeared.
+After sending a signal, `kick kill` checks whether the process exited and whether its ports are
+still visible. A server can close its ports and keep running.
 
 The [exit codes](/docs/commands#exit-codes) show how each of these outcomes reaches a script.

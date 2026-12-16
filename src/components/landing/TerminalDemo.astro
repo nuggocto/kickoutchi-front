@@ -34,6 +34,7 @@ const processes = [
       <div data-panel id="demo-panel" hidden>
         <strong></strong>
         <pre></pre>
+        <input data-answer type="text" aria-label="Type y to confirm termination" maxlength="16" autocomplete="off" placeholder="Type y to confirm" hidden />
       </div>
       <p role="status"></p>
     </div>
@@ -41,7 +42,7 @@ const processes = [
       <button type="button" data-back aria-describedby="demo-panel" hidden><kbd>Esc</kbd> Back</button>
       <button type="button" data-details><kbd>Enter</kbd> Details</button>
       <button type="button" data-terminate><kbd>x</kbd> Terminate</button>
-      <button type="button" data-confirm hidden><kbd>y</kbd> Confirm</button>
+      <button type="button" data-confirm hidden><kbd>Enter</kbd> Confirm</button>
     </div>
   </div>
 </section>
@@ -53,6 +54,7 @@ const processes = [
     const table = root.querySelector<HTMLElement>("[data-table]")!;
     const panel = root.querySelector<HTMLElement>("[data-panel]")!;
     const status = root.querySelector<HTMLElement>('[role="status"]')!;
+    const answer = root.querySelector<HTMLInputElement>("[data-answer]")!;
     const reset = root.querySelector<HTMLButtonElement>("[data-reset]")!;
     const details = root.querySelector<HTMLButtonElement>("[data-details]")!;
     const terminate = root.querySelector<HTMLButtonElement>("[data-terminate]")!;
@@ -95,11 +97,12 @@ const processes = [
         confirming ? "Scope    process" : `Parent   ${parent}`,
         `Command  ${confirming ? "kill " + pid : command}`,
       ].join("\n");
-      status.textContent = confirming ? "Stop this sample process? Esc cancels." : "Only sample data is shown.";
+      status.textContent = confirming ? "Type y and press Enter to stop this sample process. Esc cancels." : "Only sample data is shown.";
       table.hidden = details.hidden = terminate.hidden = true;
       panel.hidden = back.hidden = false;
-      confirm.hidden = !confirming;
-      back.focus({ preventScroll: true });
+      confirm.hidden = answer.hidden = !confirming;
+      answer.value = "";
+      (confirming ? answer : back).focus({ preventScroll: true });
     }
 
     for (const row of rows) {
@@ -115,6 +118,11 @@ const processes = [
     };
     confirm.onclick = () => {
       if (!selected || confirm.hidden) return;
+      if (!/^(y|yes)$/i.test(answer.value.trim())) {
+        status.textContent = "Type y and press Enter to confirm, or press Esc to cancel.";
+        answer.select();
+        return;
+      }
       const port = selected.dataset.port;
       stopped.add(selected);
       search.value = "";
@@ -137,9 +145,8 @@ const processes = [
         else if (key !== "Enter") return;
         (selected ?? reset).focus();
       } else if (!panel.hidden) {
-        if (key === "Escape" || key === "n") back.click();
-        else if (key === "x" && confirm.hidden) terminate.click();
-        else if (key === "y" && !confirm.hidden) confirm.click();
+        if (key === "Escape") back.click();
+        else if (key === "Enter" && event.target === answer) confirm.click();
         else return;
       } else if (key === "/") search.focus();
       else if (key === "x") terminate.click();
@@ -193,6 +200,7 @@ const processes = [
     flex-direction: column;
     --ring: #ff916a;
   }
+  [data-answer] { background: var(--surface); color: var(--fg); }
   label, .columns { padding-inline: .55rem; }
   label { height: 2.75rem; }
   input { min-width: 0; width: 100%; padding: .4rem; }

@@ -24,19 +24,19 @@ has_local 2>/dev/null || alias local=typeset
 set -u
 
 APP_NAME="kickoutchi"
-APP_VERSION="1.7.4"
+APP_VERSION="1.8.0"
 if [ -n "${KICKOUTCHI_DOWNLOAD_URL:-}" ]; then
     ARTIFACT_DOWNLOAD_URLS="$KICKOUTCHI_DOWNLOAD_URL"
 elif [ -n "${INSTALLER_DOWNLOAD_URL:-}" ]; then
     ARTIFACT_DOWNLOAD_URLS="$INSTALLER_DOWNLOAD_URL"
 elif [ -n "${KICKOUTCHI_INSTALLER_GHE_BASE_URL:-}" ]; then
     INSTALLER_BASE_URL="$KICKOUTCHI_INSTALLER_GHE_BASE_URL"
-    ARTIFACT_DOWNLOAD_URLS="${INSTALLER_BASE_URL}/nuggocto/kickoutchi/releases/download/v1.7.4"
+    ARTIFACT_DOWNLOAD_URLS="${INSTALLER_BASE_URL}/nuggocto/kickoutchi/releases/download/v1.8.0"
 elif [ -n "${KICKOUTCHI_INSTALLER_GITHUB_BASE_URL:-}" ]; then
     INSTALLER_BASE_URL="$KICKOUTCHI_INSTALLER_GITHUB_BASE_URL"
-    ARTIFACT_DOWNLOAD_URLS="${INSTALLER_BASE_URL}/nuggocto/kickoutchi/releases/download/v1.7.4"
+    ARTIFACT_DOWNLOAD_URLS="${INSTALLER_BASE_URL}/nuggocto/kickoutchi/releases/download/v1.8.0"
 else
-    ARTIFACT_DOWNLOAD_URLS="https://github.com/nuggocto/kickoutchi/releases/download/v1.7.4"
+    ARTIFACT_DOWNLOAD_URLS="https://github.com/nuggocto/kickoutchi/releases/download/v1.8.0"
 fi
 if [ -n "${KICKOUTCHI_PRINT_VERBOSE:-}" ]; then
     PRINT_VERBOSE="$KICKOUTCHI_PRINT_VERBOSE"
@@ -66,7 +66,7 @@ fi
 AUTH_TOKEN="${KICKOUTCHI_GITHUB_TOKEN:-}"
 
 read -r RECEIPT <<EORECEIPT
-{"install_prefix":"AXO_INSTALL_PREFIX","install_layout":"unspecified","binaries":["CARGO_DIST_BINS"],"cdylibs":["CARGO_DIST_DYLIBS"],"cstaticlibs":["CARGO_DIST_STATICLIBS"],"source":{"release_type":"github","owner":"nuggocto","name":"kickoutchi","app_name":"kickoutchi"},"version":"1.7.4","provider":{"source":"cargo-dist","version":"0.34.0"},"binary_aliases":{},"modify_path":true}
+{"install_prefix":"AXO_INSTALL_PREFIX","install_layout":"unspecified","binaries":["CARGO_DIST_BINS"],"cdylibs":["CARGO_DIST_DYLIBS"],"cstaticlibs":["CARGO_DIST_STATICLIBS"],"source":{"release_type":"github","owner":"nuggocto","name":"kickoutchi","app_name":"kickoutchi"},"version":"1.8.0","provider":{"source":"cargo-dist","version":"0.34.0"},"binary_aliases":{},"modify_path":true}
 EORECEIPT
 
 # Some Linux distributions don't set HOME
@@ -120,10 +120,10 @@ usage() {
     cat <<EOF
 kickoutchi-installer.sh
 
-The installer for kickoutchi 1.7.4
+The installer for kickoutchi 1.8.0
 
 This script detects what platform you're on and fetches an appropriate archive from
-https://github.com/nuggocto/kickoutchi/releases/download/v1.7.4
+https://github.com/nuggocto/kickoutchi/releases/download/v1.8.0
 then unpacks the binaries and installs them to
 
     \$CARGO_HOME/bin (or \$HOME/.cargo/bin)
@@ -227,7 +227,7 @@ download_binary_and_run_installer() {
             _arch="aarch64-apple-darwin"
             _zip_ext=".tar.xz"
             _checksum_style="sha256"
-            _checksum_value="af089eaf66d0c14e3a6a27fae1ce9ccaf23d4ab65a3f2bfc8f0a11c1ecfb7d82"
+            _checksum_value="459578dbdcfe83b923911689dda828e1037a84ed25020916bde868a228e50acb"
             _bins="kick kickoutchi"
             _bins_js_array='"kick","kickoutchi"'
             _libs=""
@@ -242,7 +242,7 @@ download_binary_and_run_installer() {
             _arch="aarch64-unknown-linux-gnu"
             _zip_ext=".tar.xz"
             _checksum_style="sha256"
-            _checksum_value="00822d04558fdc558a106a96bf6639696f51beb56d9fa74dfb3b33a6bfbc5720"
+            _checksum_value="79c929e82f7b3e6160f38a3cfef214e298dcf6c972eedf1c6c0ebeed845bc7f4"
             _bins="kick kickoutchi"
             _bins_js_array='"kick","kickoutchi"'
             _libs=""
@@ -257,7 +257,7 @@ download_binary_and_run_installer() {
             _arch="x86_64-apple-darwin"
             _zip_ext=".tar.xz"
             _checksum_style="sha256"
-            _checksum_value="01d22abc99dc5c9551e437f3fd560caf48832ebfcdc0427419dca2eb09f92756"
+            _checksum_value="4ed2b5d8b4a4a0994a89346504a9869a6133182b6ab6cd3e25ee5edf959bb960"
             _bins="kick kickoutchi"
             _bins_js_array='"kick","kickoutchi"'
             _libs=""
@@ -272,7 +272,7 @@ download_binary_and_run_installer() {
             _arch="x86_64-pc-windows-msvc"
             _zip_ext=".zip"
             _checksum_style="sha256"
-            _checksum_value="632a753900befb52eb7a7fc5dfe2091f22e0346a0c75ed71cd35530ea26396bd"
+            _checksum_value="ebe913255da11510a54dd07585d4ea0892cb034b2be25c2ba8898134cc316c8c"
             _bins="kick.exe kickoutchi.exe"
             _bins_js_array='"kick.exe","kickoutchi.exe"'
             _libs=""
@@ -287,7 +287,7 @@ download_binary_and_run_installer() {
             _arch="x86_64-unknown-linux-gnu"
             _zip_ext=".tar.xz"
             _checksum_style="sha256"
-            _checksum_value="25d4e17e951f1edceb13c718ff75a76f44541f1c4157c052eff0027929b1127a"
+            _checksum_value="45768dce878160e04dd45c38617086dbd1b844c091d0a7248857fbaf301b4fed"
             _bins="kick kickoutchi"
             _bins_js_array='"kick","kickoutchi"'
             _libs=""
@@ -803,10 +803,9 @@ install() {
         ensure chmod +x "$_install_temp/$_bin_name"
         say "  $_bin_name"
     done
-    # Share storage only for identical executables on a supporting filesystem.
+    # Keep both command names even on filesystems without hard links.
     if [ -f "$_install_temp/kick" ] && [ ! -L "$_install_temp/kick" ] &&
        [ -f "$_install_temp/kickoutchi" ] && [ ! -L "$_install_temp/kickoutchi" ] &&
-       check_cmd cmp && cmp -s "$_install_temp/kickoutchi" "$_install_temp/kick" &&
        ln "$_install_temp/kickoutchi" "$_install_temp/.kick-link" 2>/dev/null; then
         ensure mv -f "$_install_temp/.kick-link" "$_install_temp/kick"
     fi

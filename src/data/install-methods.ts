@@ -80,7 +80,10 @@ export const INSTALL_METHODS: InstallMethod[] = z.array(installMethodSchema).par
     group: "source",
     summary: "Rust users can build and install straight from the repository.",
     commands: [
-      { code: "cargo install --locked --git https://github.com/nuggocto/kickoutchi", lang: "sh" },
+      {
+        code: "cargo install --locked --git https://github.com/nuggocto/kickoutchi kickoutchi",
+        lang: "sh",
+      },
     ],
     note: "Requires Rust 1.95.0 or newer.",
   },

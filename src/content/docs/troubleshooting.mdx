@@ -49,7 +49,7 @@ another user.
 
 ## `kill` says the process is still running
 
-The signal was delivered, but the process hadn't exited two seconds later. Servers often close their
+The process was still running at the last exit check. Servers often close their
 listener first and finish shutting down afterwards, so the port can be free while the process is
 still alive. Wait and check again, or run the command the warning prints to send `SIGKILL` on Linux
 and macOS. If the process closed its port, that command uses `--tree`, because a plain `--pid` kill
@@ -157,8 +157,8 @@ your terminal as administrator and try again.
 ## macOS: process identity changed before termination
 
 macOS has no pidfd, so Kickoutchi re-checks the process identity right before signalling. If the PID
-now belongs to a different process than the one you confirmed, it refuses and sends nothing. List
-again and retry.
+has changed hands, Kickoutchi refuses termination. Check the current owner before retrying.
+A small [race remains on macOS](/docs/safety#platform-details) between verification and delivery.
 
 ## Linux/macOS tree/group kill says it thawed everything
 
@@ -188,11 +188,12 @@ unknown on Windows, run `kick --version` and update to the latest release.
 
 ## The TUI kept running after I closed its terminal
 
-Kickoutchi 1.3.1 through 1.7.1 could survive a closed terminal window, spin a CPU core, and ignore
-`SIGTERM`, which made a reboot wait for systemd's stop timeout before it sent `SIGKILL`. Version
-1.7.2 fixes this. Until you upgrade, quit with `q` before closing the window, or end a leftover
-with `pkill -KILL -x kick` (or `kickoutchi`). A TUI started with `SIGHUP` ignored, for example
-under `nohup`, can still linger after its window closes.
+On Linux and macOS, versions 1.3.1 through 1.7.1 could keep using a full CPU core after the
+terminal closed. Version 1.7.2 fixed normal launches. Through 1.7.4, the problem could still occur
+if the launcher ignored or blocked the terminal hangup signal (`SIGHUP`).
+
+[Update to 1.8.0 or later](/install) and restart the TUI. Until then, press `q` before closing
+the terminal. If an old instance is still running, verify its PID and command before ending it.
 
 ## The TUI says "Terminal too small"
 

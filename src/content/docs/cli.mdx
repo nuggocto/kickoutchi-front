@@ -70,12 +70,13 @@ change; the versioned JSON formats carry the scope in its own field.
 
 <CommandBlock
   code={
-    "kick list --port 3000\nkick list --process node\nkick list --filter scope:public\nkick list --filter 'label:web family:ipv4'\nkick list --sort pid"
+    "kick list --port 3000\nkick list --port 3000,5173 --port 8080\nkick list --process node\nkick list --filter scope:public\nkick list --filter 'label:web family:ipv4'\nkick list --sort pid"
   }
   label="list options"
 />
 
-- `--port PORT` keeps only rows bound to that exact port.
+- `--port PORT` checks one or more exact ports in a single scan. Separate ports with commas
+  or repeat the flag. Each matching row appears once. Exit code `3` means no rows matched.
 - `--process TEXT` keeps rows whose process name contains the text.
 - `--filter TEXT` takes the same search text or structured terms as the TUI (see
   [filters](/docs/commands#filters)).

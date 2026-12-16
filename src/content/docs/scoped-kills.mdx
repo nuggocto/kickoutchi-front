@@ -55,7 +55,7 @@ owns the port and has workers underneath it.
 An interactive tree kill asks you to type `tree`, or `force` for a force kill. A protected root
 still needs its PID or name typed first. A protected descendant refuses the whole tree.
 
-On Linux and macOS, Kickoutchi freezes the tree before it signals anything:
+On Linux and macOS, Kickoutchi freezes the tree before sending a termination signal.
 
 - Re-check the confirmed root right before acting.
 - Count the tree before any signal; a tree over the limit is refused with no side effects.

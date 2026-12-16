@@ -14,14 +14,15 @@ export const COMMANDS: {
 }[] = [
   {
     id: "list",
-    title: "Find the owner",
-    body: "See which process holds port 3000. Add the --json flag to pass the result to a script.",
+    title: "Find the owners",
+    body: "Check ports 3000 and 5173 in one scan. Add --json to pass the results to a script.",
     href: "/docs/cli",
     link: "List and filter ports",
     lines: [
-      cmd("kick list --port 3000"),
+      cmd("kick list --port 3000,5173"),
       out("PROTO  ADDRESS    PORT  PID    PROCESS  STATE"),
       out("TCP    127.0.0.1  3000  18422  node     LISTEN"),
+      out("TCP    127.0.0.1  5173  21077  vite     LISTEN"),
     ],
   },
   {

@@ -38,7 +38,7 @@ Print open ports and exit.
 
 | Option            | Description                                                                 |
 | ----------------- | --------------------------------------------------------------------------- |
-| `--port PORT`     | Only rows bound to this exact port.                                         |
+| `--port PORT`     | Match any requested port in one scan. Repeat the flag or use commas.        |
 | `--process TEXT`  | Only rows whose process name contains the text.                             |
 | `--filter TEXT`   | TUI-style search text or structured filters (below).                        |
 | `--sort MODE`     | Sort order (below). Defaults to your config's `default_sort`.               |
@@ -76,7 +76,7 @@ processes behind one confirmation and one summary. `--tree` and `--group` take o
 The equivalent command shown before confirmation is `kill PID` (terminate) or `kill -9 PID` (force)
 on Linux/macOS, and `taskkill /F /PID PID` on Windows.
 
-After delivery, `kill` waits up to two seconds and reports separately whether each process exited
+After delivery, `kill` polls for about two seconds and reports separately whether each process exited
 and whether its confirmed ports are still visible. A batch's exit code is the most serious outcome
 across its targets: `1`, then `4`, then `6`, then `3`.
 

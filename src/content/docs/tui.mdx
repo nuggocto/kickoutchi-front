@@ -131,21 +131,19 @@ shows how many processes it holds with a preview, and asks you to type `tree` (o
 When you confirm, it scans the tree again from scratch before freezing anything.
 
 <Callout type="safety" title="What you type depends on the target">
-  - Normal kill: type `y`.
+  - For a normal kill, type `y` and press `Enter`.
   - Force kill: type `force`, unless you turned that off in your config.
   - Tree kill: type `tree`. A force tree kill still takes `force`.
   - Protected process: type its PID or its process name. The name is offered only when it can be
     typed exactly as shown; the PID always works. You can't skip this step.
 
-`Esc` cancels. Kickoutchi checks the target again right before signalling, so it only ever hits
-the process you confirmed.
+`Esc` cancels. Kickoutchi checks the target again right before signalling.
+See [platform details](/docs/safety#platform-details) for the limits of that check.
 
 </Callout>
 
-After a kill, the status area reports the outcome, and the next refresh shows the port gone. Kill
-results and errors get their own wrapped rows above the status line. When a report doesn't fit,
-such as a cleanup failure that lists many stopped PIDs, the preview says so and `m` opens the full
-report.
+After a kill, the next refresh shows whether the port is still open. Results and errors appear
+above the status line. If the report is too long to fit, press `m` to read it in full.
 
 The TUI offers tree kills only. For a process group, use the CLI's `--group`, which shows the
 whole group in a banner before you confirm.
@@ -154,12 +152,11 @@ whole group in a banner before you confirm.
 
 - `Esc` depends on what's on screen. It clears the search, closes a modal, cancels a kill
   confirmation, or quits.
-- Starting in 1.7.2, closing the terminal window on Linux and macOS ends the TUI.
+- On Linux and macOS, the TUI exits when its controlling terminal sends `SIGHUP`. As of 1.8.0,
+  this also works when the launcher ignored or blocked that signal. A kill in progress finishes
+  cleanup first. On `SIGTERM`, Kickoutchi restores the terminal before exiting.
   See [Troubleshooting](/docs/troubleshooting#the-tui-kept-running-after-i-closed-its-terminal)
   for older versions.
-  A kill in progress finishes its cleanup before the TUI exits. A TUI started with `SIGHUP`
-  ignored, for example under `nohup`, can still linger. `SIGTERM`, as sent at shutdown, restores
-  the terminal before Kickoutchi exits.
 - Below 80×20 the TUI shows "Terminal too small" instead of a cramped table. Resize and it comes
   back.
 - A kill confirmation wraps its warnings instead of cutting them off. If the terminal can't fit
